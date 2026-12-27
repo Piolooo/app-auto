@@ -344,7 +344,7 @@ function scena(){const want=P.v3!==false&&g3!=='no'&&!ab,live=want&&tab==='luci'
  $('c3').className=show?'on':'';$('cab').style.display=ab||show?'none':'';$('a3').hidden=!!ab||g3==='no';$('a3').textContent=P.v3!==false?'Disegno semplice':'Vista 3D';
  $('c3h').hidden=!want&&!(g3==='no'&&!ab);$('c3h').textContent=g3==='no'?'La vista 3D non è disponibile qui: resta il disegno.':show?'Trascina per guardarti intorno. Doppio tocco per tornare al centro.':'Carico la vista 3D.';
  if(live&&g3==='ok'){try{Cabina3D.start($('c3'),st3)}catch(e){console.error(e);g3='no';scena()}}else if(window.Cabina3D)Cabina3D.stop();
- if(live&&!g3&&!g3p)g3p=js('three.min.js').then(()=>js('cabina3d.js'+(location.hostname.endsWith('github.io')?'?v=7':''))).then(()=>{const t=document.createElement('canvas').getContext('webgl2');if(!t)throw Error('webgl2');t.getExtension('WEBGL_lose_context')?.loseContext();g3='ok'}).catch(()=>{g3='no'}).then(scena)}
+ if(live&&!g3&&!g3p)g3p=js('three.min.js').then(()=>js('cabina3d.js'+(location.hostname.endsWith('github.io')?'?v=8':''))).then(()=>{const t=document.createElement('canvas').getContext('webgl2');if(!t)throw Error('webgl2');t.getExtension('WEBGL_lose_context')?.loseContext();g3='ok'}).catch(()=>{g3='no'}).then(scena)}
 $('a3').onclick=()=>{P.v3=P.v3===false;save();scena()};document.addEventListener('visibilitychange',scena);
 $('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();window.Cabina3D?.stop();g3='no';scena()});
 const AK='app114d-abitacolo';let ab=null,ed=false,az='f';

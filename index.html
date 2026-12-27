@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La mia 114d</title>
+<meta name="claude:search" content="Prototipo interattivo in italiano di un'app per telefono che legge i dati di un'auto diesel da un adattatore OBD2 Bluetooth. Mostra l'auto vista dall'alto con le parti colorate in base alla temperatura, un contagiri, tutti i sensori con grafico, errori motore, viaggi, prova 0-100, luci LED interne da colorare e collegare via Bluetooth, foto della propria auto con spie trascinabili, avvisi e colori. Usa dati simulati. Cruscotto OBD, computer di bordo, car dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12302f;--deep:#0b2221;--up:#1c4342;--line:#31605d;--ink:#f3f7f2;--mut:#a9c6c1;--acc:#ff8a70;--cold:#7cc4ee;--ok:#a5e8c8;--hot:#ff5b45;--paint:#e9ece8}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Saira Semi Condensed","Arial Narrow",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+#app{max-width:480px;margin:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(100px + env(safe-area-inset-bottom,0px))}
+h1{font-size:36px;line-height:1.05;margin:0;font-weight:700}h2{font-size:21px;line-height:1.2;margin:28px 0 10px;font-weight:600}
+p{margin:6px 0}small,.m{color:var(--mut);font-size:14px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--up)}
+button.go{background:var(--acc);color:#2b0d06;font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section[hidden],[hidden]{display:none!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+
+<style>
+#top{margin-bottom:12px}#top button{padding:0;width:44px;background:none}
+#sc{background:var(--deep);border:0;border-radius:12px;min-height:44px;padding:0 10px;font-size:16px;max-width:210px}
+#al{background:var(--hot);color:#2a0500;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+</style>
+<div id="top" class="row"><label class="row" for="sc" style="gap:8px"><small>Dati simulati</small>
+<select id="sc"><option value="freddo">Partenza a freddo</option><option value="citta" selected>In città</option><option value="auto">Autostrada</option><option value="caldo">Surriscaldamento</option></select></label>
+<button id="gear" aria-label="Impostazioni"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+<div id="al" role="alert" hidden></div>
+
+<style>
+#car{display:block;width:100%;height:auto;max-height:62vh;margin:4px 0 0}
+#car text{fill:var(--mut);font-size:15px}#car .v{fill:var(--ink);font-size:22px;font-weight:600}
+#car .ld{stroke:var(--mut);stroke-width:1.2;fill:none}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);margin:8px -16px 0}
+#tiles div{background:var(--deep);padding:12px 16px}#tiles b{display:block;font-size:30px;line-height:1.15;font-weight:600}#tiles i{font-style:normal;font-size:16px;color:var(--mut);font-weight:400}
+</style>
+<section id="s-auto">
+<h1 id="st">Motore pronto</h1><p id="stp" class="m">&nbsp;</p>
+<svg id="car" viewBox="0 0 400 560" role="img" aria-label="La tua auto vista dall'alto, con le parti colorate in base allo stato">
+<defs>
+<linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".16" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#48696d"/><stop offset=".45" stop-color="#16282b"/><stop offset="1" stop-color="#0b1517"/></linearGradient>
+<radialGradient id="gw"><stop offset="0" id="gw0" stop-color="#a5e8c8" stop-opacity=".85"/><stop offset="1" id="gw1" stop-color="#a5e8c8" stop-opacity="0"/></radialGradient>
+</defs>
+<path d="M206 34C150 34 116 44 110 80L108 460C108 520 120 552 140 554L300 552C322 540 326 500 324 450L320 90C312 44 266 34 206 34Z" fill="#061716" opacity=".7"/>
+<g fill="#0a1110"><rect x="90" y="86" width="22" height="80" rx="7"/><rect x="288" y="86" width="22" height="80" rx="7"/><rect x="90" y="408" width="22" height="80" rx="7"/><rect x="288" y="408" width="22" height="80" rx="7"/></g>
+<g id="body" fill="var(--paint)"><path d="M102 212L78 220C70 226 71 238 80 239L102 234ZM298 212L322 220C330 226 329 238 320 239L298 234Z"/>
+<path id="bp" d="M200 20C152 20 120 28 109 58C100 84 98 120 98 160L99 300L98 440C98 490 105 520 122 532C150 542 250 542 278 532C295 520 302 490 302 440L301 300L302 160C302 120 300 84 291 58C280 28 248 20 200 20Z"/></g>
+<use href="#bp" style="fill:url(#gb)"/>
+<g fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1.6"><path d="M126 62C120 110 117 160 118 200M274 62C280 110 283 160 282 200M160 28C146 70 138 130 138 190M240 28C254 70 262 130 262 190"/><path d="M99 214L116 210M301 214L284 210M100 338L112 338M300 338L288 338M122 492C160 504 240 504 278 492"/></g>
+<path d="M170 25C178 22 190 22 196 23L195 31C188 30 180 31 173 33ZM230 25C222 22 210 22 204 23L205 31C212 30 220 31 227 33Z" fill="#111b1b"/>
+<g stroke="#22312f" stroke-width="1"><path id="hl" d="M110 72C114 46 132 34 154 29L158 39C139 44 126 55 119 77ZM290 72C286 46 268 34 246 29L242 39C261 44 274 55 281 77Z" fill="#fffbe6"/><path d="M103 492L128 502L136 526C118 526 106 512 103 492ZM297 492L272 502L264 526C282 526 294 512 297 492Z" fill="#b32419"/></g>
+<g fill="url(#gl)"><path d="M118 206C150 187 250 187 282 206L267 258C240 249 160 249 133 258Z"/><path d="M113 216L128 264L128 332L109 332C108 290 109 250 113 216ZM287 216L272 264L272 332L291 332C292 290 291 250 287 216Z"/><path d="M109 340L128 340L132 428L115 456C110 420 109 380 109 340ZM291 340L272 340L268 428L285 456C290 420 291 380 291 340Z"/><path d="M137 437C160 446 240 446 263 437L276 482C240 494 160 494 124 482Z"/></g>
+<path d="M126 200C150 191 230 190 262 197L176 251C160 252 146 254 138 256Z" fill="#fff" opacity=".1"/>
+<path d="M142 264C170 258 230 258 258 264L255 424C230 432 170 432 145 424Z" fill="#fff" opacity=".1"/>
+<g id="ag" fill="none" stroke-width="4" stroke-linecap="round" style="transition:all .3s linear"><path d="M124 252C160 240 240 240 276 252M118 276V326M282 276V326M119 350L122 424M281 350L278 424"/></g>
+<rect x="140" y="62" width="120" height="124" rx="16" fill="#0c1a1a"/><rect x="140" y="62" width="120" height="124" rx="16" fill="url(#gw)"/>
+<rect id="p-ic" x="150" y="44" width="100" height="12" rx="4" fill="#7cc4ee" stroke="#0c1a1a" stroke-width="2"/>
+<path d="M156 56L156 80C156 92 166 92 176 92" fill="none" stroke="#5f7b7a" stroke-width="8"/>
+<path id="p-tu" d="M240 56V112C240 122 232 124 226 124" fill="none" stroke="#7cc4ee" stroke-width="8"/><circle id="p-tc" cx="236" cy="132" r="14" fill="#7cc4ee" stroke="#0c1a1a" stroke-width="3"/><circle cx="236" cy="132" r="5" fill="#0c1a1a"/>
+<rect x="176" y="70" width="44" height="108" rx="7" fill="#2b4342"/><rect id="p-en" x="180" y="74" width="36" height="100" rx="5" fill="#a5e8c8"/>
+<g fill="#0c1a1a" fill-opacity=".72"><circle cx="198" cy="88" r="8"/><circle cx="198" cy="112" r="8"/><circle cx="198" cy="136" r="8"/><circle cx="198" cy="160" r="8"/></g>
+<g><rect id="p-ba" x="230" y="502" width="38" height="24" rx="4" fill="#a5e8c8" stroke="#0c1a1a" stroke-width="2.5"/><path d="M237 514h7M255 514h7M258.500 510.500v7" stroke="#0c1a1a" stroke-width="2"/></g>
+<path class="ld" d="M150 50H88V66M250 132H312M216 88L290 88L312 62M268 514H314V488"/>
+<g><text x="4" y="86">Aria aspirata</text><text class="v" x="4" y="112" id="l-ia"></text></g>
+<g><text x="314" y="34">Liquido</text><text class="v" x="314" y="60" id="l-co"></text></g>
+<g><text x="318" y="128">Turbo</text><text class="v" x="318" y="152" id="l-tu"></text></g>
+<g><text x="314" y="452">Batteria</text><text class="v" x="314" y="478" id="l-ba"></text></g>
+</svg>
+<style>
+#ph{position:relative;margin:10px -16px 0;background:var(--deep);touch-action:pan-y}
+#ph img{display:block;width:100%;max-height:56vh;object-fit:cover}
+#ph .gl{position:absolute;inset:auto 0 0;height:5px}
+#ph .k{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;padding:0;border:3px solid #fff;touch-action:none;cursor:grab;min-height:0;display:grid;place-items:center;color:#0b2221;font-weight:700;font-size:16px;box-shadow:0 2px 10px #0009}
+#pc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 14px;gap:6px}#pc b{display:block;font-size:20px;font-weight:600;line-height:1.2;white-space:nowrap}#pc small{white-space:nowrap}
+</style>
+<div id="ph" hidden><img id="pi" alt="La tua auto"><div class="gl" id="pgl"></div></div><div id="pc" hidden></div>
+<div id="tiles"></div>
+</section>
+
+<style>
+#g{display:block;width:100%;height:auto}
+.bar{margin:14px 0}.bar .t{height:12px;border-radius:6px;background:var(--deep);overflow:hidden;margin-top:5px}.bar .t i{display:block;height:100%;background:var(--acc);border-radius:6px}
+#hint{font-size:24px;font-weight:600;text-align:center;min-height:36px}
+</style>
+<section id="s-guida" hidden>
+<svg id="g" viewBox="0 0 400 330" role="img" aria-label="Contagiri e velocità"></svg>
+<div id="hint"></div>
+<div id="bars"></div>
+<p class="m">La marcia è calcolata da giri e velocità: con il cambio manuale non c'è un sensore da leggere. Il consumo è una stima.</p>
+</section>
+
+<style>
+#ch{display:block;width:calc(100% + 32px);margin:8px -16px 0;height:190px;background:var(--deep)}
+#dl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:calc(100% + 32px);margin:0 -16px;border-radius:0;background:none;border-bottom:1px solid var(--line);text-align:left;padding:10px 16px}
+#dl button[aria-pressed=true]{background:var(--up)}#dl b{font-size:22px;font-weight:600;text-align:right}#dl small{grid-column:1/-1}
+.nx{border-bottom:1px solid var(--line);padding:10px 0}
+</style>
+<section id="s-dati" hidden>
+<div class="row" style="align-items:end"><h1 id="cn"></h1><div id="cv" style="font-size:36px;line-height:1.05;font-weight:700;white-space:nowrap"></div></div>
+<p class="m" id="cm"></p>
+<svg id="ch" role="img" aria-label="Andamento del dato scelto"></svg>
+<div id="dl"></div>
+<h2>Con i comandi BMW, da trovare</h2>
+<div class="nx">Temperatura olio motore</div><div class="nx">Riempimento e ultima rigenerazione del DPF</div><div class="nx">Temperatura dei gas di scarico</div><div class="nx">Chilometraggio e spie delle altre centraline</div>
+<p class="m">Il Veepeak può inviare questi comandi, ma gli indirizzi vanno trovati e provati sulla tua auto. Finché non sono verificati, l'app non mostra un numero.</p>
+</section>
+
+<style>
+.er{background:var(--deep);margin:0 -16px 1px;padding:16px}.er b{font-size:26px;color:var(--acc)}
+#cf{background:var(--up);border-radius:14px;padding:14px 16px;margin-top:14px}#cf .row{margin-top:10px;justify-content:flex-start}
+.ck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.ck div{border-bottom:1px solid var(--line);padding:9px 0;display:flex;justify-content:space-between;gap:8px}
+</style>
+<section id="s-errori" hidden>
+<h1 id="eh"></h1><p class="m" id="ep"></p><div id="el" style="margin-top:14px"></div>
+<div class="row" style="margin-top:14px;justify-content:flex-start"><button class="go" id="rd">Leggi di nuovo</button><button id="cl">Cancella errori</button></div>
+<div id="cf" hidden><b>Cancellare gli errori?</b><p>La spia si spegne, ma il guasto resta: se c'è ancora, l'errore torna. Si azzerano anche i controlli sulle emissioni. Fallo a motore spento e quadro acceso.</p><div class="row"><button class="go" id="cy">Cancella</button><button id="cx">Annulla</button></div></div>
+<h2>Controlli sulle emissioni</h2><div class="ck" id="ck"></div>
+<p class="m">Se qualcuno non è completo, conviene guidare ancora un po' prima della revisione.</p>
+<p class="m">Qui compaiono gli errori motore standard. Airbag, ABS e altre centraline richiedono i comandi BMW.</p>
+</section>
+
+<style>
+#tl>div{border-bottom:1px solid var(--line);padding:12px 0}#tl b{font-size:20px;font-weight:600}
+#tl .t{height:10px;border-radius:5px;background:var(--deep);margin:8px 0 4px;overflow:hidden}#tl .t i{display:block;height:100%;background:var(--ok)}
+#zv{font-size:64px;font-weight:700;line-height:1}
+.pn{background:var(--deep);margin:0 -16px;padding:18px 16px}
+#pr{width:92px;background:var(--deep);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+</style>
+<section id="s-viaggi" hidden>
+<h1 id="th"></h1><p class="m">Viaggi di esempio. L'app registra finché resta aperta sul telefono.</p>
+<div class="row" style="margin-top:8px"><label for="pr">Prezzo gasolio, €/litro</label><input id="pr" type="number" inputmode="decimal" step="0.01" min="0.5" max="4"></div>
+<div id="tl"></div>
+<h2>Prova 0-100</h2>
+<div class="pn"><div class="row"><div><div id="zv">0,0</div><small>secondi</small></div><div style="text-align:right"><div style="font-size:34px;font-weight:600;line-height:1"><span id="zs">0</span> km/h</div><small id="zr"></small></div></div>
+<button class="go" id="zb" style="margin-top:14px;width:100%">Simula una prova</button></div>
+<p class="m">Parte da sola quando l'auto si muove. La velocità arriva poche volte al secondo, quindi il tempo è indicativo. Solo in un'area chiusa al traffico.</p>
+</section>
+
+<style>
+#cab{display:block;width:calc(100% + 32px);height:auto;margin:10px -16px 16px;background:#050f0f}
+#cab .z{transition:stroke .3s linear,fill .3s linear,opacity .3s linear}
+.sg{display:grid;gap:4px;background:var(--deep);border-radius:14px;padding:4px}.sg button{background:none;padding:6px 4px}.sg button[aria-pressed=true]{background:var(--up);box-shadow:inset 0 0 0 2px var(--acc);font-weight:600}
+#hu{width:100%;height:44px;appearance:none;-webkit-appearance:none;border-radius:22px;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red);margin:14px 0 0}
+#hu::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:#fff;border:4px solid #0b2221}
+#hu::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid #0b2221}
+</style>
+<section id="s-luci" hidden>
+<div class="row"><h1 id="lh">Luci accese</h1><button id="lo" class="go"></button></div>
+<svg id="cab" viewBox="0 0 400 262" role="img" aria-label="Abitacolo di notte con fibra ottica e luci ai piedi nel colore scelto">
+<defs><radialGradient id="pg"><stop id="pg0" offset="0" stop-color="#fff" stop-opacity=".95"/><stop id="pg1" offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a3a"/><stop offset="1" stop-color="#275064"/></linearGradient>
+<linearGradient id="da" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3837"/><stop offset="1" stop-color="#111c1c"/></linearGradient></defs>
+<path d="M44 0H356L384 78H16Z" fill="url(#nt)"/><path d="M178 78L196 34H204L222 78Z" fill="#17313c"/><path d="M199 72L200 48H201L203 72Z" fill="#7f9ba0"/>
+<path d="M0 0H44L16 78L0 84ZM400 0H356L384 78L400 84Z" fill="#0a1615"/><rect x="164" y="4" width="72" height="19" rx="8" fill="#0a1615"/>
+<path d="M0 84C60 64 130 66 168 74C200 80 330 60 400 84V150C340 146 280 152 252 160L244 200H156L148 160C110 150 50 148 0 152Z" fill="url(#da)"/>
+<path d="M0 152C50 148 110 150 148 160L156 262H0ZM400 150C340 146 280 152 252 160L244 262H400Z" fill="#091413"/>
+<g class="z" id="zp"><ellipse cx="78" cy="216" rx="86" ry="56" fill="url(#pg)"/><ellipse cx="322" cy="216" rx="86" ry="56" fill="url(#pg)"/></g>
+<g fill="#04100f"><rect x="38" y="206" width="16" height="30" rx="4"/><rect x="68" y="206" width="22" height="26" rx="4"/><rect x="106" y="196" width="13" height="44" rx="4"/></g>
+<path d="M148 160H252L262 262H138Z" fill="#1b2827"/><rect x="158" y="166" width="84" height="22" rx="4" fill="#0a1514"/><circle cx="172" cy="177" r="7" fill="#33464a"/><circle cx="228" cy="177" r="7" fill="#33464a"/><path d="M200 246V214" stroke="#52676a" stroke-width="6"/><circle cx="200" cy="208" r="11" fill="#2f4143"/>
+<rect x="160" y="84" width="86" height="42" rx="5" fill="#061312" stroke="#3a4c4b" stroke-width="2"/><path d="M168 114L182 100L196 108L214 94L238 104" fill="none" stroke="#7fa7a8" stroke-width="2"/>
+<rect x="266" y="104" width="34" height="16" rx="4" fill="#081312"/><rect x="340" y="104" width="38" height="16" rx="4" fill="#081312"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" class="z" id="zf"><path d="M0 138C52 132 112 136 146 144M254 144C290 134 350 132 400 137M0 176L40 170M400 176L360 170M150 164L143 258M250 164L257 258" stroke-width="13" opacity=".28"/><path d="M0 138C52 132 112 136 146 144M254 144C290 134 350 132 400 137M0 176L40 170M400 176L360 170M150 164L143 258M250 164L257 258" stroke-width="3.500"/></g>
+<path d="M46 108C56 92 116 92 126 108Z" fill="#050d0d"/><circle cx="86" cy="140" r="49" fill="none" stroke="#050d0d" stroke-width="13"/><circle cx="86" cy="140" r="49" fill="none" stroke="#33454a" stroke-width="1.500"/><path d="M40 138H66L74 128H98L106 138H132V148H106L98 158L93 186H79L74 158L66 148H40Z" fill="#15211f"/><circle cx="86" cy="143" r="13" fill="#24322f"/>
+</svg>
+<div class="sg" id="zn" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+<input id="hu" type="range" min="0" max="359" aria-label="Tonalità">
+<div class="sw" id="lc" style="margin-top:14px"></div>
+<div class="sl"><label class="row" for="lb"><span>Luminosità</span><b id="lbv"></b></label><input id="lb" type="range" min="5" max="100" step="5"></div>
+<h2>Effetto</h2><div class="sg" id="fx" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="m" id="fxp"></p>
+<h2>Collega i LED veri</h2>
+<div id="bl"></div>
+<label class="row" for="bo" style="margin-top:12px"><span>Ordine dei colori</span><select id="bo" style="background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px"><option>RGB</option><option>GRB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select></label>
+<p class="m">Cambialo solo se scegli il rosso e i LED si accendono di un altro colore.</p>
+<p class="m" id="bm" role="status"></p>
+</section>
+
+<style>
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:48px;height:48px;border-radius:50%;padding:0;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.sl{margin:12px 0}.sl input{width:100%;height:36px;accent-color:var(--acc)}
+.ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ts select{width:100%;background:var(--deep);border:0;border-radius:10px;min-height:44px;padding:0 8px;font-size:16px}
+#s-altro li{margin:5px 0}#s-altro ul{padding-left:20px;margin:0}
+</style>
+<section id="s-altro" hidden>
+<h1>Fatta come vuoi tu</h1>
+<h2>Foto della tua auto</h2>
+<p class="m">Al posto del disegno, la schermata Auto mostra la tua foto con quattro spie. Trascinale sul motore, sul turbo, sull'aria e sulla batteria.</p>
+<input id="fi" type="file" accept="image/*" hidden><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="go" id="fb">Scegli una foto</button><button id="fd">Torna al disegno</button></div>
+<p class="m" id="fm">La foto resta su questo telefono.</p>
+<h2>Colore del disegno</h2><div class="sw" id="sp"></div>
+<h2>Colore dell'app</h2><div class="sw" id="sa"></div>
+<h2>Riquadri nella schermata Auto</h2><div class="ts" id="ts"></div>
+<h2>Avvisami quando</h2><div id="sls"></div>
+<h2>Adattatore</h2>
+<div class="pn"><div class="row"><b>Veepeak BLE+</b><small>Simulato</small></div><p class="m">Al primo collegamento l'app chiede all'auto quali dati supporta e nasconde quelli che mancano.</p></div>
+<h2>Cosa resta fuori</h2>
+<ul><li>Logo, luci e start/stop: si cambiano con BimmerCode.</li><li>Pressione delle singole gomme: non è tra i dati standard.</li></ul>
+</section>
+</div>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--deep);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav button{background:none;padding:4px 0;font-size:14px;color:var(--mut);display:grid;justify-items:center;gap:2px;min-height:52px}
+nav button[aria-current=page]{color:var(--acc);font-weight:600}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav aria-label="Sezioni"><div id="nv"></div></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const KEY='app114d';let P={paint:'#e9ece8',acc:'#ff8a70',tiles:['vel','rpm','cons','load'],lim:{co:105,ba:12,rf:2500},price:1.7,ord:'RGB',led:{on:true,br:70,fx:'fisso',f:'#ff7a1a',p:'#2f8cff'}};let zona='tutto';
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lim:{...P.lim,...s.lim},led:{...P.led,...s.led}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const A='Quasi certo: dato OBD2 standard',B='Da verificare sulla tua auto',C='Calcolato dall\'app';
+const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C]};
+const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0},H={};for(const k in D)H[k]=[];
+const K=[8,15,24,34,45,55];let sc='citta',t=0,sel='co',tab='auto',errs;
+const E=[['P0380','Circuito candelette','Una candeletta o la loro centralina non risponde bene. A freddo l\'avviamento può essere più lento.','780 giri, liquido 6 °C, auto ferma'],['P0401','Ricircolo gas (EGR) insufficiente','Passa meno gas di scarico del previsto, spesso per sporco nella valvola EGR.','1.950 giri, liquido 87 °C, 64 km/h']];errs=[...E];
+const show=k=>k==='gear'?(S.gear||'N'):k==='cons'&&S.vel<5?'–':f(S[k],D[k][2]);
+const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-p)+parseInt(b.substr(i,2),16)*p).toString(16).padStart(2,'0')).join('');
+const heat=(x,c,o,h)=>x<o?mix('#7cc4ee','#a5e8c8',cl((x-c)/(o-c),0,1)):mix('#a5e8c8','#ff5b45',cl((x-o-(h-o)*.4)/((h-o)*.6),0,1));
+function start(s){sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
+function step(d){t+=d;
+ const w=t%46,city=w<6?0:w<18?(w-6)*4.2:w<30?50+4*Math.sin(w):w<38?50-(w-30)*6.2:0;
+ const tg=sc==='auto'?126+7*Math.sin(t/7):sc==='caldo'?88+6*Math.sin(t/6):city,dv=cl(tg-S.vel,-9*d,5*d);S.vel=Math.max(0,S.vel+dv);
+ const v=S.vel,ac=dv/d;let g=0;if(v>3){g=1;while(g<6&&v/K[g-1]*1000>(sc==='auto'?2600:2150))g++}
+ S.gear=g;const r=g?Math.max(900,v/K[g-1]*1000):(S.co<40?980:830);S.rpm+=(r-S.rpm)*.6;S.rpm+=(Math.random()-.5)*8;
+ S.load=cl((g?18:14)+v*.24+ac*9+(Math.random()-.5)*2,0,100);S.tu=cl((S.load-24)/58*(S.rpm/1900),0,1.45);
+ S.co+=((sc==='caldo'?113:89)-S.co)*(sc==='freddo'?.012:.022)*d*2;
+ S.ia+=((S.amb+(v<10?20:12)+S.tu*8)-S.ia)*.05;S.ba=14.2+(Math.random()-.5)*.08;
+ S.maf=S.rpm/60*.8*(1+S.tu)*1.12*.85/1;S.maf=cl(S.maf,5,140);S.rail=280+S.load*11;
+ S.lh=g?cl(S.load/100*S.rpm/1000*4.4,.2,14):.6;S.cons=v>5?cl(S.lh/v*100,0,20):0;
+ for(const k in D){H[k].push(S[k]);if(H[k].length>160)H[k].shift()}}
+const PK='app114d-foto',SP=[['co','Liquido','L'],['tu','Turbo','T'],['ia','Aria','A'],['ba','Batteria','B']];let pos={co:[50,45],tu:[62,45],ia:[38,45],ba:[80,55]},foto='';
+try{foto=localStorage.getItem(PK)||'';pos={...pos,...JSON.parse(localStorage.getItem(PK+'-pos')||'{}')}}catch{}
+$('ph').insertAdjacentHTML('beforeend',SP.map(x=>`<button class="k" id="k-${x[0]}" data-k="${x[0]}" aria-label="Spia ${x[1]}, trascinala">${x[2]}</button>`).join(''));
+const place=()=>{for(const [k] of SP){$('k-'+k).style.left=pos[k][0]+'%';$('k-'+k).style.top=pos[k][1]+'%'}};
+function vista(){const y=!!foto;$('ph').hidden=$('pc').hidden=!y;$('car').style.display=y?'none':'';$('fd').hidden=!y;if(y)$('pi').src=foto;place()}
+let dg='';$('ph').onpointerdown=e=>{const k=e.target.dataset.k;if(k){dg=k;e.target.setPointerCapture(e.pointerId)}};
+$('ph').onpointermove=e=>{if(!dg)return;const q=$('ph').getBoundingClientRect();pos[dg]=[cl((e.clientX-q.left)/q.width*100,6,94),cl((e.clientY-q.top)/q.height*100,8,92)];place()};
+$('ph').onpointerup=$('ph').onpointercancel=()=>{if(dg){dg='';try{localStorage.setItem(PK+'-pos',JSON.stringify(pos))}catch{}}};
+$('fb').onclick=()=>$('fi').click();$('fd').onclick=()=>{foto='';try{localStorage.removeItem(PK)}catch{}vista()};
+$('fi').onchange=e=>{const x=e.target.files[0];e.target.value='';if(!x)return;const u=URL.createObjectURL(x),im=new Image();
+ im.onload=()=>{const z=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);foto=c.toDataURL('image/jpeg',.82);let ok=1;try{localStorage.setItem(PK,foto)}catch{ok=0}$('fm').textContent=ok?'La foto resta su questo telefono.':'Foto caricata, ma non salvata: alla riapertura andrà scelta di nuovo.';vista();go('auto');location.hash='auto'};
+ im.onerror=()=>{URL.revokeObjectURL(u);$('fm').textContent='Non riesco ad aprire questa foto. Prova con un JPG o uno screenshot.'};im.src=u};
+function auto(){
+ const c=S.co,L=P.lim.co,q=c>=L?['Motore troppo caldo','Fermati appena puoi in sicurezza e spegni il motore.']:c<60?['Motore freddo','Resta sotto '+f(P.lim.rf)+' giri finché non si scalda.']:c<80?['Si sta scaldando','Ancora qualche minuto prima di tirare le marce.']:['Motore pronto','Liquido in temperatura. L\'olio si scalda un po\' dopo.'];
+ $('st').textContent=q[0];$('stp').textContent=q[1];
+ const e=heat(c,5,80,L),i=heat(S.ia,0,25,70),u=mix('#7cc4ee','#ff8a70',cl(S.tu/1.4,0,1));
+ $('p-en').setAttribute('fill',e);$('gw0').setAttribute('stop-color',e);$('gw1').setAttribute('stop-color',e);$('p-ic').setAttribute('fill',i);$('p-tu').setAttribute('stroke',u);$('p-tc').setAttribute('fill',u);$('p-ba').setAttribute('fill',S.ba<P.lim.ba?'#ff5b45':'#a5e8c8');
+ const ld=led();$('ag').setAttribute('stroke',ld.f);$('ag').style.opacity=ld.o;
+ if(foto){const cc={co:heat(S.co,5,80,P.lim.co),tu:mix('#7cc4ee','#ff8a70',cl(S.tu/1.4,0,1)),ia:heat(S.ia,0,25,70),ba:S.ba<P.lim.ba?'#ff5b45':'#a5e8c8'};for(const k in cc)$('k-'+k).style.background=cc[k];$('pgl').style.background=ld.f;$('pgl').style.opacity=ld.o;
+ $('pc').innerHTML=SP.map(x=>`<div><small>${x[1]}</small><b style="color:${cc[x[0]]}">${f(S[x[0]],x[0]==='tu'||x[0]==='ba'?1:0)}${{co:'°',ia:'°',tu:' bar',ba:' V'}[x[0]]}</b></div>`).join('')}
+ $('l-co').textContent=show('co')+'°';$('l-ia').textContent=show('ia')+'°';$('l-tu').textContent=f(S.tu,1)+' bar';$('l-ba').textContent=show('ba')+' V';
+ $('tiles').innerHTML=P.tiles.map(k=>`<div><small>${D[k][0]}</small><b>${show(k)} <i>${D[k][1]}</i></b></div>`).join('')}
+const hsl=(h,l=.55)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
+const FX={fisso:['Fisso','Resta sul colore scelto.'],respiro:['Respiro','La luce sale e scende piano.'],arco:['Arcobaleno','I colori scorrono lentamente.'],temp:['Temperatura','Blu a motore freddo, verde quando è pronto, rosso se scalda troppo.'],giri:['Giri','Passa dal tuo colore al rosso quando sali di giri.']};
+function led(){const l=P.led,n=l.fx,q=a=>n==='arco'?hsl((performance.now()/60+a)%360):n==='temp'?heat(S.co,5,80,P.lim.co):n==='giri'?mix(a?l.p:l.f,'#ff2a1a',cl((S.rpm-1200)/2000,0,1)):a?l.p:l.f;
+ return{f:q(0),p:q(60),o:l.on?l.br/100*(n==='respiro'?.6+.4*Math.sin(performance.now()/900):1):0}}
+function luci(){const c=led(),o=c.o?.15+.85*c.o:0;$('zf').setAttribute('stroke',c.f);$('zf').style.opacity=o;$('pg0').setAttribute('stop-color',c.p);$('pg1').setAttribute('stop-color',c.p);$('zp').style.opacity=o}
+const LC=['#ff2a1a','#ff7a1a','#ffd23c','#35e07a','#27d3e6','#2f8cff','#a04dff','#ff4fae','#ffffff'];
+function lui(){const l=P.led,c=zona==='piedi'?l.p:l.f;$('lh').textContent=l.on?'Luci accese':'Luci spente';$('lo').textContent=l.on?'Spegni':'Accendi';
+ $('zn').innerHTML=[['tutto','Tutto'],['fibra','Fibra'],['piedi','Piedi']].map(z=>`<button data-z="${z[0]}" aria-pressed="${zona===z[0]}">${z[1]}</button>`).join('');
+ $('lc').innerHTML=LC.map((x,i)=>`<button style="background:${x}" data-c="${x}" aria-label="${['Rosso','Arancio','Giallo','Verde','Turchese','Blu','Viola','Rosa','Bianco'][i]}" aria-pressed="${x===c}"></button>`).join('');
+ $('fx').innerHTML=Object.keys(FX).map(k=>`<button data-f="${k}" aria-pressed="${k===l.fx}">${FX[k][0]}</button>`).join('');$('fxp').textContent=FX[l.fx][1];$('lbv').textContent=l.br+' %';$('lb').value=l.br;luci()}
+const setc=c=>{const l=P.led;if(zona!=='piedi')l.f=c;if(zona!=='fibra')l.p=c;if(l.fx==='arco'||l.fx==='temp')l.fx='fisso';l.on=true;save();lui()};
+$('lo').onclick=()=>{P.led.on=!P.led.on;save();lui()};$('zn').onclick=e=>{const z=e.target.dataset.z;if(z){zona=z;lui()}};$('lc').onclick=e=>{const c=e.target.dataset.c;if(c)setc(c)};
+$('fx').onclick=e=>{const k=e.target.dataset.f;if(k){P.led.fx=k;P.led.on=true;save();lui()}};$('hu').oninput=e=>setc(hsl(+e.target.value));$('lb').oninput=e=>{P.led.br=+e.target.value;save();lui()};
+const BZ={p:['Luci ai piedi','ELK-BLEDOM00'],f:['Fibra ottica','ELK-BLEDOM 0']},U=x=>`0000${x}-0000-1000-8000-00805f9b34fb`;
+const frame=(l,c)=>{const v={R:0,G:1,B:2},q=[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*l));return[0x7e,7,5,3,...[...P.ord].map(x=>q[v[x]]),0x10,0xef]};
+const PON=[0x7e,4,4,0xf0,0,1,0xff,0,0xef],POFF=[0x7e,4,4,0,0,0,0xff,0,0xef];
+function blu(msg){$('bl').innerHTML=Object.keys(BZ).map(k=>`<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><div>${BZ[k][0]}<br><small>${BZ[k].st||'Scegli '+BZ[k][1]}</small></div><button data-b="${k}"${BZ[k].ch?'':' class="go"'}>${BZ[k].ch?'Scollega':'Collega'}</button></div>`).join('');
+ if(msg!==undefined)$('bm').textContent=msg}
+const wr=(z,b)=>{const d=new Uint8Array(b),c=z.ch;return c.properties?.writeWithoutResponse&&c.writeValueWithoutResponse?c.writeValueWithoutResponse(d):c.writeValueWithResponse?c.writeValueWithResponse(d):c.writeValue(d)};
+async function conn(k){const z=BZ[k];if(z.ch){const d=z.dev;z.ch=null;z.st='';d.gatt.disconnect();return blu('')}
+ if(!navigator.bluetooth)return blu('Questo browser non può usare il Bluetooth. Apri la pagina con Bluefy.');
+ let d;try{d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[U('fff0'),U('ffe0')]})}catch(e){return blu(e.name==='NotFoundError'?'Nessun dispositivo scelto.':'Il Bluetooth è bloccato in questa pagina. Aprila con Bluefy dal tuo indirizzo web.')}
+ z.st='Collegamento in corso';blu('');
+ try{const g=await d.gatt.connect();let c;for(const[a,b]of[['fff0','fff3'],['ffe0','ffe1']])try{c=await(await g.getPrimaryService(U(a))).getCharacteristic(U(b));break}catch{}
+  if(!c){d.gatt.disconnect();z.st='';return blu('Questo dispositivo non usa i comandi di Lotus Lantern. Scegline un altro.')}
+  z.dev=d;z.ch=c;z.last='';z.was=null;z.err=0;z.st='Collegate a '+(d.name||'dispositivo senza nome');
+  d.addEventListener('gattserverdisconnected',()=>{if(z.dev===d&&z.ch){z.ch=null;z.st='';blu('Collegamento perso. Avvicinati e tocca Collega.')}});blu('')}
+ catch{z.st='';blu('Non riesco a collegarmi. Chiudi Lotus Lantern, controlla che i LED siano accesi e riprova.')}}
+async function tx(){const c=led();for(const k in BZ){const z=BZ[k];if(!z.ch||z.busy)continue;const on=c.o>0,b=on?frame(c.o,c[k]):POFF,h=b.join();if(h===z.last)continue;z.busy=1;
+ try{if(on&&z.was!==true)await wr(z,PON);await wr(z,b);z.was=on;z.last=h;z.err=0}catch{if(++z.err===5)blu('I LED non rispondono. Tocca Scollega e poi Collega.')}z.busy=0}}
+$('bl').onclick=e=>{const k=e.target.dataset.b;if(k)conn(k)};$('bo').value=P.ord;$('bo').onchange=e=>{P.ord=e.target.value;save()};
+blu(navigator.bluetooth?'Prima chiudi Lotus Lantern: la centralina di solito accetta un solo telefono.':'Anteprima: qui i comandi muovono solo il disegno. Per i LED veri serve Bluefy.');
+const pt=(a,r)=>[200+r*Math.cos(a),190+r*Math.sin(a)],ang=x=>Math.PI*(.8+1.4*cl(x/5500,0,1)),arc=(a,b,r)=>{const p=pt(ang(a),r),q=pt(ang(b),r);return`M${p}A${r} ${r} 0 ${ang(b)-ang(a)>Math.PI?1:0} 1 ${q}`};
+function guida(){let s=`<path d="${arc(0,5500,158)}" fill="none" stroke="var(--deep)" stroke-width="26"/><path d="${arc(4700,5500,158)}" fill="none" stroke="#7a2c25" stroke-width="26"/><path d="${arc(0,Math.max(60,S.rpm),158)}" fill="none" stroke="var(--acc)" stroke-width="26"/>`;
+ for(let i=0;i<=5;i++){const p=pt(ang(i*1000),127);s+=`<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" fill="var(--mut)" font-size="18">${i}</text>`}
+ s+=`<text x="200" y="196" text-anchor="middle" fill="var(--ink)" font-size="104" font-weight="700">${show('vel')}</text><text x="200" y="224" text-anchor="middle" fill="var(--mut)" font-size="18">km/h</text><text x="200" y="292" text-anchor="middle" fill="var(--ink)" font-size="54" font-weight="600">${S.gear||'N'}</text><text x="200" y="316" text-anchor="middle" fill="var(--mut)" font-size="17">${show('rpm')} giri</text>`;$('g').innerHTML=s;
+ $('hint').textContent=S.co<60&&S.rpm>P.lim.rf?'Piano, è ancora freddo':S.gear&&S.gear<6&&S.rpm>2000&&S.load<70?'Puoi salire in '+(S.gear+1)+'ª':S.gear>2&&S.rpm<1250&&S.load>45?'Scala in '+(S.gear-1)+'ª':'';
+ $('bars').innerHTML=[['tu',1.5],['load',100],['cons',12]].map(([k,m])=>`<div class="bar"><div class="row"><span>${D[k][0]}</span><b>${show(k)} ${D[k][1]}</b></div><div class="t"><i style="width:${cl(S[k]/m*100,0,100)}%"></i></div></div>`).join('')}
+$('dl').innerHTML=Object.keys(D).map(k=>`<button data-k="${k}"><span>${D[k][0]}</span><b id="d-${k}"></b><small>${D[k][3]}</small></button>`).join('');
+$('dl').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;draw();scrollTo({top:0})}};
+function dati(){for(const k in D)$('d-'+k).textContent=show(k)+' '+D[k][1];for(const b of $('dl').children)b.setAttribute('aria-pressed',b.dataset.k===sel);
+ const h=H[sel],lo=Math.min(...h),hi=Math.max(...h),n=D[sel][2];$('cn').textContent=D[sel][0];$('cv').textContent=show(sel);$('cm').textContent=`${D[sel][1]?D[sel][1]+', ':''}minimo ${f(lo,n)}, massimo ${f(hi,n)}`;
+ const s=$('ch'),w=s.clientWidth||360,pad=Math.max((hi-lo)*.15,.5),y=v=>170-(v-lo+pad)/(hi-lo+2*pad)*150,x=i=>i/(Math.max(h.length,2)-1)*w,l=h.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L');
+ s.setAttribute('viewBox',`0 0 ${w} 190`);s.innerHTML=`<path d="M0 190L${l}L${w} 190Z" fill="var(--acc)" opacity=".22"/><path d="M${l}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`}
+function errori(msg){const n=errs.length;$('eh').textContent=n?n+' errori nel motore':'Nessun errore';$('ep').textContent=msg||(n?'Errori di esempio, non della tua auto.':'Il motore non segnala guasti.');
+ $('el').innerHTML=errs.map(e=>`<div class="er"><b>${e[0]}</b> <strong>${e[1]}</strong><p>${e[2]}</p><small>Quando è successo: ${e[3]}</small></div>`).join('');$('cl').hidden=!n;$('cf').hidden=true;
+ $('ck').innerHTML=['Alimentazione','Componenti','EGR','Filtro DPF','Turbo','Ossidi di azoto'].map((x,i)=>`<div>${x}<span style="color:var(--${n&&i!==2?'ok':'acc'})">${n&&i!==2?'Completo':'In corso'}</span></div>`).join('')}
+$('cl').onclick=()=>{$('cf').hidden=false};$('cx').onclick=()=>{$('cf').hidden=true};$('cy').onclick=()=>{errs=[];errori('Errori cancellati. Guida qualche giorno e rileggi.')};$('rd').onclick=()=>{errs=[...E];errori()};
+const T=[['Casa, lavoro','Lunedì, 24 min',18.4,5.1],['Autostrada','Domenica, 1 h 12 min',124,4.1],['Giro in centro','Sabato, 31 min',9.7,6.4]];
+function viaggi(){const k=T.reduce((a,x)=>a+x[2],0),l=T.reduce((a,x)=>a+x[2]*x[3]/100,0);$('th').textContent=f(k)+' km con '+f(l*P.price,2)+' €';
+ $('tl').innerHTML=T.map(x=>`<div><div class="row"><b>${x[0]}</b><b>${f(x[2]*x[3]/100*P.price,2)} €</b></div><div class="t"><i style="width:${x[3]/8*100}%"></i></div><div class="row"><small>${x[1]}, ${f(x[2],1)} km</small><small>${f(x[3],1)} l/100 km</small></div></div>`).join('')}
+$('pr').value=P.price;$('pr').oninput=e=>{const v=parseFloat(e.target.value);if(v>0){P.price=v;save();viaggi()}};
+let z=0;$('zb').onclick=()=>{clearInterval(z);const t0=performance.now();$('zr').textContent='In corso';z=setInterval(()=>{const s=(performance.now()-t0)/1000,v=Math.min(100,125*(1-Math.exp(-s/7.7)));$('zv').textContent=f(s,1);$('zs').textContent=f(v);if(v>=100){clearInterval(z);$('zr').textContent='Risultato simulato'}},100)};
+const sw=(id,key,a)=>{const r=()=>$(id).innerHTML=a.map(([c,n])=>`<button style="background:${c}" data-c="${c}" aria-label="${n}" aria-pressed="${P[key]===c}"></button>`).join('');r();$(id).onclick=e=>{const c=e.target.dataset.c;if(c){P[key]=c;save();look();r()}}};
+const look=()=>{document.documentElement.style.setProperty('--paint',P.paint);document.documentElement.style.setProperty('--acc',P.acc)};look();
+sw('sp','paint',[['#e9ece8','Bianco'],['#9aa3a5','Argento'],['#4a5254','Grigio scuro'],['#1b2022','Nero'],['#1f4f8f','Blu'],['#a3221c','Rosso'],['#c9572b','Arancio']]);
+sw('sa','acc',[['#ff8a70','Corallo'],['#8fd6ff','Azzurro'],['#f4d35e','Giallo'],['#e6b3ff','Lilla'],['#f3f7f2','Bianco']]);
+$('ts').innerHTML=P.tiles.map((v,i)=>`<select id="ts${i}" aria-label="Riquadro ${i+1}">${Object.keys(D).map(k=>`<option value="${k}"${k===v?' selected':''}>${D[k][0]}</option>`).join('')}</select>`).join('');
+$('ts').onchange=e=>{P.tiles[+e.target.id[2]]=e.target.value;save()};
+const L=[['co','Il liquido supera',95,115,1,'°C',0],['ba','La batteria scende sotto',11.5,13,.1,'V',1],['rf','A motore freddo supero',1800,3500,100,'giri',0]];
+$('sls').innerHTML=L.map(l=>`<div class="sl"><label class="row" for="lm-${l[0]}"><span>${l[1]}</span><b id="lv-${l[0]}">${f(P.lim[l[0]],l[6])} ${l[5]}</b></label><input id="lm-${l[0]}" type="range" min="${l[2]}" max="${l[3]}" step="${l[4]}" value="${P.lim[l[0]]}"></div>`).join('');
+$('sls').oninput=e=>{const k=e.target.id.slice(3),l=L.find(x=>x[0]===k);P.lim[k]=+e.target.value;$('lv-'+k).textContent=f(P.lim[k],l[6])+' '+l[5];save()};
+function draw(){const a=S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati appena puoi`:S.ba<P.lim.ba?`Batteria a ${show('ba')} V`:S.co<60&&S.rpm>P.lim.rf?'Motore freddo: abbassa i giri':'';$('al').hidden=!a;if($('al').textContent!==a)$('al').textContent=a;({auto,guida,dati,luci})[tab]?.()}
+const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Errori','M12 4l9 16H3zM12 10v4M12 17v.1'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
+$('nv').innerHTML=N.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
+const all=[...N.map(n=>n[0]),'altro'];
+function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw()}
+$('nv').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);location.hash=b.dataset.t}};$('gear').onclick=()=>{go('altro');location.hash='altro'};
+addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x!==tab)go(x)});
+$('sc').onchange=e=>start(e.target.value);
+vista();errori();viaggi();lui();start('citta');go(location.hash.slice(1));setInterval(()=>{step(.25);draw();tx()},250);
+}
+</script></body></html>

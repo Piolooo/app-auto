@@ -273,7 +273,7 @@ const setc=c=>{const l=P.led;if(zona!=='piedi')l.f=c;if(zona!=='fibra')l.p=c;if(
 $('lo').onclick=()=>{P.led.on=!P.led.on;save();lui()};$('zn').onclick=e=>{const z=e.target.dataset.z;if(z){zona=z;lui()}};$('lc').onclick=e=>{const c=e.target.dataset.c;if(c)setc(c)};
 $('fx').onclick=e=>{const k=e.target.dataset.f;if(k){P.led.fx=k;P.led.on=true;save();lui()}};$('hu').oninput=e=>setc(hsl(+e.target.value));$('lb').oninput=e=>{P.led.br=+e.target.value;save();lui()};
 const BZ={p:['Luci ai piedi','ELK-BLEDOM00'],f:['Fibra ottica','ELK-BLEDOM 0']},U=x=>`0000${x}-0000-1000-8000-00805f9b34fb`;
-const frame=(l,c)=>{const v={R:0,G:1,B:2},q=[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*l));return[0x7e,7,5,3,...[...P.ord].map(x=>q[v[x]]),0x10,0xef]};
+const frame=(l,c)=>{const v={R:0,G:1,B:2},n=[1,3,5].map(i=>parseInt(c.substr(i,2),16)),m=Math.max(...n)||1,q=n.map(x=>{const y=m*(x/m)**2.2;return y<8?0:Math.max(1,Math.round(y*l))});return[0x7e,7,5,3,...[...P.ord].map(x=>q[v[x]]),0x10,0xef]};
 const PON=[0x7e,4,4,0xf0,0,1,0xff,0,0xef],POFF=[0x7e,4,4,0,0,0,0xff,0,0xef];
 function blu(msg){$('bl').innerHTML=Object.keys(BZ).map(k=>`<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><div>${BZ[k][0]}<br><small>${BZ[k].st||'Scegli '+BZ[k][1]}</small></div><button data-b="${k}"${BZ[k].ch?'':' class="go"'}>${BZ[k].ch?'Scollega':'Collega'}</button></div>`).join('');
  if(msg!==undefined)$('bm').textContent=msg}

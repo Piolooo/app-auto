@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La mia 114d</title>
-<meta name="claude:search" content="Prototipo interattivo in italiano di un'app per telefono che legge i dati di un'auto diesel da un adattatore OBD2 Bluetooth. Mostra l'auto vista dall'alto con le parti colorate in base alla temperatura, un contagiri, tutti i sensori con grafico, errori motore, viaggi, prova 0-100, luci LED interne da colorare e collegare via Bluetooth, foto della propria auto con spie trascinabili, avvisi e colori. Usa dati simulati. Cruscotto OBD, computer di bordo, car dashboard.">
+<meta name="claude:search" content="Prototipo interattivo in italiano di un'app per telefono che legge i dati di un'auto diesel da un adattatore OBD2 Bluetooth. Mostra l'auto vista dall'alto con le parti colorate in base alla temperatura, un contagiri, tutti i sensori con grafico, errori motore, viaggi, prova 0-100, luci LED interne da colorare e collegare via Bluetooth, abitacolo 3D interattivo, foto della propria auto con spie trascinabili, avvisi e colori. Usa dati simulati. Cruscotto OBD, computer di bordo, car dashboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#12302f;--deep:#0b2221;--up:#1c4342;--line:#31605d;--ink:#f3f7f2;--mut:#a9c6c1;--acc:#ff8a70;--cold:#7cc4ee;--ok:#a5e8c8;--hot:#ff5b45;--paint:#e9ece8}
@@ -151,6 +151,8 @@ section[hidden],[hidden]{display:none!important}
 </style>
 <section id="s-luci" hidden>
 <div class="row"><h1 id="lh">Luci accese</h1><button id="lo" class="go"></button></div>
+<style>#c3{display:none;width:calc(100% + 32px);aspect-ratio:1;margin:10px -16px 0;background:#05090d;touch-action:pan-y;cursor:grab}#c3.on{display:block}#c3h{margin:6px 0 0}</style>
+<canvas id="c3" role="img" aria-label="Abitacolo 3D di notte con fibra ottica e luci ai piedi nel colore scelto"></canvas><p class="m" id="c3h" hidden></p>
 <svg id="cab" viewBox="0 0 800 720" role="img" aria-label="Abitacolo di notte visto dal centro, con fibra ottica e luci ai piedi nel colore scelto">
 <defs>
 <linearGradient id="c-sk" x2="0" y2="1"><stop offset="0" stop-color="#07121f"/><stop offset=".7" stop-color="#1d3850"/><stop offset="1" stop-color="#56606b"/></linearGradient>
@@ -210,7 +212,7 @@ section[hidden],[hidden]{display:none!important}
 </style>
 <canvas id="av" hidden role="img" aria-label="Foto del tuo abitacolo con le luci nel colore scelto"></canvas>
 <div id="ae" hidden><b id="at"></b><div class="sg" id="az" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0;background:var(--bg)"></div><div class="row" style="justify-content:flex-start"><button class="go" id="ak">Fine</button><button id="au">Annulla tocco</button></div><p class="m" id="am" role="status"></p></div>
-<input id="ai" type="file" accept="image/*" hidden><div id="ab"><button id="ap">Usa una foto dell'abitacolo</button><button id="ar" hidden>Ritocca le luci</button><button id="ad" hidden>Torna al disegno</button></div>
+<input id="ai" type="file" accept="image/*" hidden><div id="ab"><button id="ap">Usa una foto dell'abitacolo</button><button id="ar" hidden>Ritocca le luci</button><button id="ad" hidden>Togli la foto</button><button id="a3">Vista 3D</button></div>
 <div class="sg" id="zn" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
 <input id="hu" type="range" min="0" max="359" aria-label="Tonalità">
 <div class="sw" id="lc" style="margin-top:14px"></div>
@@ -335,6 +337,16 @@ async function tx(){const c=led();for(const k in BZ){const z=BZ[k];if(!z.ch||z.b
  try{if(on&&z.was!==true)await wr(z,PON);await wr(z,b);z.was=on;z.last=h;z.err=0}catch{if(++z.err===5)blu('I LED non rispondono. Tocca Scollega e poi Collega.')}z.busy=0}}
 $('bl').onclick=e=>{const k=e.target.dataset.b;if(k)conn(k)};$('bo').value=P.ord;$('bo').onchange=e=>{P.ord=e.target.value;save()};
 blu(navigator.bluetooth?'Prima chiudi Lotus Lantern: la centralina di solito accetta un solo telefono.':'Anteprima: qui i comandi muovono solo il disegno. Per i LED veri serve Bluefy.');
+let g3='',g3p;
+const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.body.append(e)});
+const st3=()=>{const c=led();return{f:c.f,p:c.p,o:c.o,vel:S.vel,rpm:S.rpm,co:S.co,gear:S.gear}};
+function scena(){const want=P.v3!==false&&g3!=='no'&&!ab,live=want&&tab==='luci'&&!document.hidden,show=want&&g3==='ok';
+ $('c3').className=show?'on':'';$('cab').style.display=ab||show?'none':'';$('a3').hidden=!!ab||g3==='no';$('a3').textContent=P.v3!==false?'Disegno semplice':'Vista 3D';
+ $('c3h').hidden=!want&&!(g3==='no'&&!ab);$('c3h').textContent=g3==='no'?'La vista 3D non è disponibile qui: resta il disegno.':show?'Trascina per guardarti intorno. Doppio tocco per tornare al centro.':'Carico la vista 3D.';
+ if(live&&g3==='ok'){try{Cabina3D.start($('c3'),st3)}catch(e){console.error(e);g3='no';scena()}}else if(window.Cabina3D)Cabina3D.stop();
+ if(live&&!g3&&!g3p)g3p=js('three.min.js').then(()=>js('cabina3d.js')).then(()=>{const t=document.createElement('canvas').getContext('webgl2');if(!t)throw Error('webgl2');t.getExtension('WEBGL_lose_context')?.loseContext();g3='ok'}).catch(()=>{g3='no'}).then(scena)}
+$('a3').onclick=()=>{P.v3=P.v3===false;save();scena()};document.addEventListener('visibilitychange',scena);
+$('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();window.Cabina3D?.stop();g3='no';scena()});
 const AK='app114d-abitacolo';let ab=null,ed=false,az='f';
 function mask(z){const{w,h,px}=ab,m=new Float32Array(w*h),hsv=i=>{const r=px[i*4],g=px[i*4+1],b=px[i*4+2],x=Math.max(r,g,b),d=x-Math.min(r,g,b);return[d?(x===r?((g-b)/d+6)%6:x===g?(b-r)/d+2:(r-g)/d+4)*60:0,x?d/x:0,x]};
  for(const t of ab.taps)if(t.z===z){const cx=Math.round(t.x*w),cy=Math.round(t.y*h);let bi=-1,bs=0;
@@ -353,8 +365,8 @@ function prep(){const{w,h,px}=ab,M={f:mask('f'),p:mask('p')};ab.base=cv(w,h);con
  ab.tmp=cv(w,h);ab.key=''}
 function foto2(c){if(!ab)return;const k=[c.f,c.p,c.o.toFixed(2),ed].join();if(k===ab.key)return;ab.key=k;const x=$('av').getContext('2d'),t=ab.tmp.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(ab.base,0,0);
  for(const z of['p','f']){t.globalCompositeOperation='copy';t.drawImage(ab.L[z],0,0);t.globalCompositeOperation='source-in';t.fillStyle=c[z];t.fillRect(0,0,ab.w,ab.h);x.globalCompositeOperation='lighter';x.globalAlpha=ed?1:Math.pow(c.o,.6);x.drawImage(ab.tmp,0,0)}x.globalAlpha=1;x.globalCompositeOperation='source-over'}
-function aui(msg){const y=!!ab;$('av').hidden=!y;$('cab').style.display=y?'none':'';$('ae').hidden=!(y&&ed);$('av').className=ed?'ed':'';$('ar').hidden=$('ad').hidden=!y||ed;$('ap').hidden=ed;$('ap').textContent=y?'Cambia foto':"Usa una foto dell'abitacolo";
- $('at').textContent=az==='f'?'Tocca la fibra accesa nella foto':'Tocca la zona illuminata ai piedi';$('az').innerHTML=[['f','Fibra'],['p','Piedi']].map(z=>`<button data-z="${z[0]}" aria-pressed="${z[0]===az}">${z[1]}</button>`).join('');$('am').textContent=msg||'Tocca ogni punto luce separato. La parte riconosciuta prende il colore dell\'app.';if(y)ab.key='';luci()}
+function aui(msg){const y=!!ab;$('av').hidden=!y;$('ae').hidden=!(y&&ed);$('av').className=ed?'ed':'';$('ar').hidden=$('ad').hidden=!y||ed;$('ap').hidden=ed;$('ap').textContent=y?'Cambia foto':"Usa una foto dell'abitacolo";
+ $('at').textContent=az==='f'?'Tocca la fibra accesa nella foto':'Tocca la zona illuminata ai piedi';$('az').innerHTML=[['f','Fibra'],['p','Piedi']].map(z=>`<button data-z="${z[0]}" aria-pressed="${z[0]===az}">${z[1]}</button>`).join('');$('am').textContent=msg||'Tocca ogni punto luce separato. La parte riconosciuta prende il colore dell\'app.';if(y)ab.key='';scena();luci()}
 const keep=()=>{try{localStorage.setItem(AK,JSON.stringify({u:ab.u,taps:ab.taps}));return 1}catch{return 0}};
 function apri(u,taps,neu){const im=new Image();im.onload=()=>{const z=Math.min(1,900/Math.max(im.width,im.height)),w=Math.round(im.width*z),h=Math.round(im.height*z),c=cv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);ab={w,h,px:x.getImageData(0,0,w,h).data,taps,u:neu?c.toDataURL('image/jpeg',.88):u};$('av').width=w;$('av').height=h;ed=!!neu;az='f';prep();const ok=!neu||keep();aui(ok?'':'La foto è troppo grande per essere salvata: alla riapertura andrà scelta di nuovo.')};
  im.onerror=()=>{ab=null;ed=false;aui()};im.src=u}
@@ -396,7 +408,7 @@ function draw(){const a=S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati app
 const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Errori','M12 4l9 16H3zM12 10v4M12 17v.1'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
 $('nv').innerHTML=N.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
 const all=[...N.map(n=>n[0]),'altro'];
-function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw()}
+function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena()}
 $('nv').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);location.hash=b.dataset.t}};$('gear').onclick=()=>{go('altro');location.hash='altro'};
 addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x!==tab)go(x)});
 $('sc').onchange=e=>start(e.target.value);

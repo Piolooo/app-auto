@@ -35,7 +35,7 @@ class OBD {
   }
   pump() { const i = this.rx.indexOf('>'); if (i < 0) return; const s = this.rx.slice(0, i); this.rx = this.rx.slice(i + 1); const d = this.done; this.done = this.fail = null; d?.(s.replace(/\0/g, '').trim()); }
   // Una richiesta alla volta: l'ELM327 non ne accetta due insieme
-  cmd(c, ms = 1500) { const p = (this.q || Promise.resolve()).catch(() => { }).then(() => new Promise(async (ok, no) => { this.rx = ''; const t = setTimeout(() => { this.done = this.fail = null; this.note(c + ' → nessuna risposta'); no(Error('timeout')); }, ms); this.done = s => { clearTimeout(t); if (!this.hush && (!this.on || !/^01/.test(c) || !this.quiet)) this.note(c + ' → ' + s.replace(/[\r\n]+/g, ' | ').slice(0, 160)); ok(s); }; this.fail = e => { clearTimeout(t); this.done = this.fail = null; no(e); };
+  cmd(c, ms = 1500) { const p = (this.q || Promise.resolve()).catch(() => { }).then(() => new Promise(async (ok, no) => { this.rx = ''; const t = setTimeout(() => { this.done = this.fail = null; this.note(c + ' → nessuna risposta'); no(Error('timeout')); }, ms); this.done = s => { clearTimeout(t); if (!this.hush && (!this.on || !/^(01|ATRV)/.test(c) || !this.quiet)) this.note(c + ' → ' + s.replace(/[\r\n]+/g, ' | ').slice(0, 160)); ok(s); }; this.fail = e => { clearTimeout(t); this.done = this.fail = null; no(e); };
       try { const b = new TextEncoder().encode(c + '\r'), o = this.wc; for (let i = 0; i < b.length; i += 20) { const k = b.slice(i, i + 20); if (o.properties.writeWithoutResponse && o.writeValueWithoutResponse) await o.writeValueWithoutResponse(k); else if (o.writeValueWithResponse) await o.writeValueWithResponse(k); else await o.writeValue(k); } } catch (e) { this.fail?.(e); } })); this.q = p; return p; }
   // Ricompone le risposte CAN (anche su più frame) e restituisce i byte della centralina motore
   static parse(s) { const E = {}; for (const l of s.split(/[\r\n]+/)) { const h = l.replace(/\s/g, ''); if (!/^[0-9A-F]+$/i.test(h) || h.length < 7) continue; const n = /^18DA/i.test(h) ? 8 : 3, id = h.slice(0, n), b = h.slice(n).match(/../g)?.map(x => parseInt(x, 16)); if (!b) continue; const e = E[id] ||= { d: [], len: 0, m: [] }, t = b[0] >> 4; if (t === 0) e.m.push(b.slice(1, 1 + (b[0] & 15))); else if (t === 1) { e.len = (b[0] & 15) * 256 + b[1]; e.d = b.slice(2); } else if (t === 2 && e.len) { e.d.push(...b.slice(1)); if (e.d.length >= e.len) { e.m.push(e.d.slice(0, e.len)); e.len = 0; } } } const k = Object.keys(E); const id = k.find(x => /^7E8$|10$/i.test(x)) || k[0]; return id ? E[id].m : []; }
@@ -53,6 +53,24 @@ class OBD {
       await get('03', 'Confermato'); await get('07', 'In attesa di conferma'); await get('0A', 'Permanente'); let fr = null; if (Object.keys(D).length) { const z = async (p, f) => { const a = await this.ask('02' + p + '00', 2500); return a && a.length > 3 ? f(a.slice(3)) : null; }; const c = await z('02', a => 'PCBU'[a[0] >> 6] + (a[0] >> 4 & 3) + (a[0] & 15).toString(16).toUpperCase() + a[1].toString(16).toUpperCase().padStart(2, '0')); if (c && c !== 'P0000') fr = { c, rpm: await z('0C', PID['0C'][2]), co: await z('05', PID['05'][2]), vel: await z('0D', PID['0D'][2]) }; }
       const m = await this.ask('0101', 2500); let mon = null, mil = null; if (m) { const [a, b, c, d] = m.slice(2); mil = !!(a & 128); mon = []; const add = (n, s, i) => s && mon.push([n, !i]); add('Alimentazione', b & 2, b & 32); add('Componenti', b & 4, b & 64); if (b & 8) { add('Catalizzatore', c & 1, d & 1); add('Ossidi di azoto', c & 2, d & 2); add('Turbo', c & 8, d & 8); add('Sensori di scarico', c & 32, d & 32); add('Filtro DPF', c & 64, d & 64); add('EGR', c & 128, d & 128); } }
       return { ok: answered, list: Object.entries(D), fr, mon, mil }; }); }
+  // Risposta di una centralina BMW (indirizzamento esteso): riga con ID 6xx, byte F1 del tester, poi i dati
+  static ext(s, a) { const id = (0x600 + a).toString(16).toUpperCase(); for (const l of s.split(/[\r\n]+/)) { const h = l.replace(/\s/g, '').toUpperCase(); if (!h.startsWith(id) || !/^[0-9A-F]+$/.test(h)) continue; let b = h.slice(3).match(/../g)?.map(x => parseInt(x, 16)) || []; if (b[0] === 0xF1) b = b.slice(1); const t = b[0] >> 4; if (t === 0) return b.slice(1, 1 + (b[0] & 15)); if (t === 1) return b.slice(2); } return null; }
+  // Chiede a ogni indirizzo chi è (lettura dell'identificativo F150). Solo lettura.
+  explore(progress) { return this.run(async () => {
+      const c = (x, ms) => this.cmd(x, ms || 1500).catch(() => ''), hx = a => a.toString(16).toUpperCase().padStart(2, '0'), found = [];
+      this.note('--- Esplora centraline ---'); if (!/6/.test(await c('ATDPN'))) { this.note('Protocollo non adatto'); return { err: 'proto' }; }
+      await c('ATSH6F1'); await c('ATCF600'); await c('ATCM700'); await c('ATST30'); await c('ATAT0');
+      let cea = /OK/i.test(await c('ATCEA12')); if (!cea) { await c('ATCAF0'); this.note('Senza indirizzo esteso: provo in modo grezzo'); }
+      this.hush = true;
+      try { for (let a = 1; a < 0x80 && this.on; a++) { progress(a / 127); if (a === 0x71) continue; let r; if (cea) { await c('ATCEA' + hx(a)); r = await c('22F150', 1300); } else r = await c(hx(a) + '0322F150000000', 1300);
+          const d = OBD.ext(r, a); if (d) { const ok = d[0] === 0x62; found.push({ a, ok, id: ok ? d.slice(3).map(hx).join('') : '' }); this.log.push('Centralina ' + hx(a) + ' → ' + r.replace(/[\r\n]+/g, ' | ').slice(0, 80)); } } }
+      finally { this.hush = false; }
+      this.note('Trovate: ' + (found.map(x => hx(x.a)).join(' ') || 'nessuna'));
+      // Prova di una risposta lunga dalla centralina motore: serve per i passi successivi
+      if (cea && found.some(x => x.a === 0x12)) { for (const x of ['ATCEA12', 'ATCRA612', 'ATFCSH6F1', 'ATFCSD12300000', 'ATFCSM1']) await c(x); await c('22F101', 3000); }
+      // Riporta l'adattatore alla lettura normale
+      await c('ATD'); for (const x of ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATAT1', 'ATSP6']) await c(x, 2000); const back = !!(await this.ask('0100', 6000)); this.note(back ? 'Lettura normale ripristinata' : 'Lettura normale NON ripristinata');
+      return { found, cea, back }; }); }
   clear() { return this.run(async () => { const r = await this.cmd('04', 6000).catch(() => ''); return OBD.parse(r).some(b => b[0] === 0x44); }); }
   close() { this.closing = true; this.on = false; try { this.dev?.gatt.disconnect(); } catch { } }
 }

@@ -255,7 +255,8 @@ section[hidden],[hidden]{display:none!important}
 <h2>Riquadri nella schermata Auto</h2><div class="ts" id="ts"></div>
 <h2>Avvisami quando</h2><div id="sls"></div>
 <h2>Adattatore</h2>
-<div class="pn"><div class="row"><b>Veepeak BLE+</b><small id="v2">Non collegato</small></div><p class="m">L'app chiede all'auto quali dati supporta e mostra solo quelli. Legge e basta: scrive soltanto quando premi Cancella errori.</p><button id="lgc" style="margin-top:10px">Copia registro</button><p class="m" id="lgm" role="status">Se qualcosa non va, copialo e incollalo in chat.</p><textarea id="lgt" readonly hidden rows="8" aria-label="Registro del collegamento" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px"></textarea></div>
+<div class="pn"><div class="row"><b>Veepeak BLE+</b><small id="v2">Non collegato</small></div><p class="m">L'app chiede all'auto quali dati supporta e mostra solo quelli. Legge e basta: scrive soltanto quando premi Cancella errori.</p><button id="lgc" style="margin-top:10px">Copia registro</button><h2 style="font-size:18px;margin:18px 0 6px">Esplora centraline</h2><p class="m">Chiede a tutte le centraline dell'auto di presentarsi. Legge soltanto. Ad auto ferma e quadro acceso, dura circa un minuto.</p><button id="exb" style="margin-top:8px">Esplora centraline</button><p class="m" id="exm" role="status"></p><div id="exl"></div>
+<p class="m" id="lgm" role="status">Se qualcosa non va, copialo e incollalo in chat.</p><textarea id="lgt" readonly hidden rows="8" aria-label="Registro del collegamento" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px"></textarea></div>
 <h2>Cosa resta fuori</h2>
 <ul><li>Logo, luci e start/stop: si cambiano con BimmerCode.</li><li>Pressione delle singole gomme: non è tra i dati standard.</li></ul>
 </section>
@@ -270,7 +271,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=11"></script>
+<script src="obd.js?v=12"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -504,6 +505,13 @@ $('mc').onclick=async()=>{try{await navigator.clipboard.writeText($('mt').textCo
 $('ms').onclick=()=>navigator.share({text:$('mt').textContent}).catch(()=>{});
 $('sal').onclick=()=>{go('errori');location.hash='errori'};
 function polso(){if(pn0++%8===0)salute();rumT()}
+const ECU={0x01:'Airbag',0x10:'Gateway centrale',0x12:'Motore',0x18:'Cambio automatico',0x29:'Freni e stabilità',0x30:'Sterzo',0x40:'Modulo anteriore (FEM)',0x56:'Tetto e luci interne',0x60:'Quadro strumenti',0x63:'Radio e schermo',0x67:'Manopola di comando',0x72:'Modulo posteriore (REM)',0x78:'Clima'};
+$('exb').onclick=async()=>{if(!obd?.on){$('exm').textContent='Collega prima il Veepeak.';return}if(S.vel>0){$('exm').textContent='Si fa solo ad auto ferma.';return}
+ $('exb').disabled=true;$('exl').innerHTML='';try{const q=await obd.explore(x=>{$('exm').textContent='Cerco le centraline: '+Math.round(x*100)+'%'});
+  if(q.err){$('exm').textContent='Con questo collegamento non posso esplorare le centraline.';return}
+  $('exm').textContent=(q.found.length?q.found.length===1?'Ha risposto una centralina.':'Hanno risposto '+q.found.length+' centraline.':'Non ha risposto nessuna centralina.')+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Ora copia il registro e incollalo in chat.';
+  $('exl').innerHTML=q.found.map(x=>`<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><span>${ECU[x.a]?esc(ECU[x.a])+', nome probabile':'Centralina non riconosciuta'}</span><b>${x.a.toString(16).toUpperCase().padStart(2,'0')}</b></div>`).join('')}
+ catch{$('exm').textContent='Esplorazione interrotta. Premi Scollega e poi Collega.'}finally{$('exb').disabled=false}};
 function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}
 const dimmi=x=>{$('vs').textContent=x;fonte()};
 const vero=()=>{if(!live){live=true;stripS();errs=[];letti=false;mon=null;errori();viaggi()}fonte();draw()};

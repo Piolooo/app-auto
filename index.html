@@ -256,6 +256,10 @@ section[hidden],[hidden]{display:none!important}
 <h2>Avvisami quando</h2><div id="sls"></div>
 <h2>Adattatore</h2>
 <div class="pn"><div class="row"><b>Veepeak BLE+</b><small id="v2">Non collegato</small></div><p class="m">L'app chiede all'auto quali dati supporta e mostra solo quelli. Legge e basta: scrive soltanto quando premi Cancella errori.</p><button id="lgc" style="margin-top:10px">Copia registro</button><h2 style="font-size:18px;margin:18px 0 6px">Esplora centraline</h2><p class="m">Chiede a tutte le centraline dell'auto di presentarsi. Legge soltanto. Ad auto ferma e quadro acceso, dura circa un minuto.</p><button id="exb" style="margin-top:8px">Esplora centraline</button><p class="m" id="exm" role="status"></p><div id="exl"></div>
+<h2 style="font-size:18px;margin:18px 0 6px">Cerca valori nascosti</h2><p class="m">Chiede a una centralina, uno per uno, quali valori sa leggere. Legge soltanto. Dura alcuni minuti: fallo ad auto ferma, in folle e a motore acceso, così la batteria non si scarica.</p>
+<label class="row" for="cvs" style="margin-top:8px"><span>Centralina</span><select id="cvs" style="background:var(--bg);border:0;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;max-width:230px"></select></label>
+<div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button id="cvb">Cerca valori</button><button id="cvw">Osserva cambiamenti</button><button id="cvo" class="go" hidden aria-pressed="false">Ostacolo vicino</button><button id="cvx" hidden>Ferma</button></div>
+<p class="m" id="cvm" role="status"></p><div id="cvl" style="font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere"></div>
 <p class="m" id="lgm" role="status">Se qualcosa non va, copialo e incollalo in chat.</p><textarea id="lgt" readonly hidden rows="8" aria-label="Registro del collegamento" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px"></textarea></div>
 <h2>Cosa resta fuori</h2>
 <ul><li>Logo, luci e start/stop: si cambiano con BimmerCode.</li><li>Pressione delle singole gomme: non è tra i dati standard.</li></ul>
@@ -271,7 +275,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=12"></script>
+<script src="obd.js?v=13"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -279,18 +283,18 @@ const KEY='app114d';let P={paint:'#e9ece8',acc:'#ff8a70',tiles:['vel','rpm','con
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lim:{...P.lim,...s.lim},led:{...P.led,...s.led}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
 const A='Quasi certo: dato OBD2 standard',B='Da verificare sulla tua auto',C='Calcolato dall\'app';
-const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C],oil:['Temperatura olio','°C',0,A],egt:['Gas di scarico','°C',0,A],ped:['Pedale acceleratore','%',0,A],tq:['Coppia erogata','%',0,A],egr:['EGR comandato','%',0,A],thr:['Farfalla di aspirazione','%',0,A],dpfT:['Temperatura DPF','°C',0,A]};
-const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0,oil:null,egt:null,ped:null,tq:null,egr:null,thr:null,dpfT:null},H={};for(const k in D)H[k]=[];
+const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C],oil:['Temperatura olio','°C',0,A],egt:['Gas di scarico','°C',0,A],ped:['Pedale acceleratore','%',0,A],tq:['Coppia erogata','%',0,A],egr:['EGR comandato','%',0,A],thr:['Farfalla di aspirazione','%',0,A],dpfT:['Temperatura DPF','°C',0,A],cat:['Temperatura catalizzatore','°C',0,A]};
+const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0,oil:null,egt:null,ped:null,tq:null,egr:null,thr:null,dpfT:null,cat:null},H={};for(const k in D)H[k]=[];
 const K=[8,15,24,34,45,55];let live=false,obd=null,sc='citta',t=0,sel='co',tab='auto',errs;
 const E=[['P0380','Circuito candelette','Una candeletta o la loro centralina non risponde bene. A freddo l\'avviamento può essere più lento.','780 giri, liquido 6 °C, auto ferma'],['P0401','Ricircolo gas (EGR) insufficiente','Passa meno gas di scarico del previsto, spesso per sporco nella valvola EGR.','1.950 giri, liquido 87 °C, 64 km/h']];errs=[...E];
 const show=k=>S[k]==null?'–':k==='gear'?(S.gear||'N'):k==='cons'&&S.vel<5?'–':f(S[k],D[k][2]);
 const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-p)+parseInt(b.substr(i,2),16)*p).toString(16).padStart(2,'0')).join('');
 const heat=(x,c,o,h)=>x<o?mix('#7cc4ee','#a5e8c8',cl((x-c)/(o-c),0,1)):mix('#a5e8c8','#ff5b45',cl((x-o-(h-o)*.4)/((h-o)*.6),0,1));
-function start(s){live=false;S.oil=S.egt=S.ped=S.tq=S.egr=S.thr=S.dpfT=null;S.ia??=24;S.amb=8;S.fuel=62;S.rpm??=850;S.vel??=0;sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
+function start(s){live=false;S.oil=S.egt=S.ped=S.tq=S.egr=S.thr=S.dpfT=S.cat=null;S.ia??=24;S.amb=8;S.fuel=62;S.rpm??=850;S.vel??=0;sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
 const kosc=[8,15,24,34,45,55];try{const a=JSON.parse(localStorage.getItem(KEY+'-marce'));if(a?.length===6)a.forEach((x,i)=>K[i]=x)}catch{}
 let trip=null,trips=[],race=null;try{trips=JSON.parse(localStorage.getItem(KEY+'-viaggi'))||[]}catch{}
 const stripS=()=>{for(const k in D){S[k]=null;H[k]=[]}};
-function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','ia','ba','maf','rail','amb','fuel','oil','egt','ped','tq','egr','thr','dpfT'])S[k]=g(k);
+function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','ia','ba','maf','rail','amb','fuel','oil','egt','ped','tq','egr','thr','dpfT','cat'])S[k]=g(k);
  S.tu=v.map==null?null:Math.max(0,(v.map-(v.baro??101))/100);
  S.lh=v.rpm==null?null:v.rpm<300?0:v.lh??(v.maf&&v.lam>.5&&v.lam<1.99?v.maf*3600/(14.5*v.lam*835):v.load==null?null:v.load/100*235*v.rpm/9549*.257);
  S.cons=S.lh==null||v.vel==null?null:v.vel>5?cl(S.lh/v.vel*100,0,30):0;
@@ -512,6 +516,27 @@ $('exb').onclick=async()=>{if(!obd?.on){$('exm').textContent='Collega prima il V
   $('exm').textContent=(q.found.length?q.found.length===1?'Ha risposto una centralina.':'Hanno risposto '+q.found.length+' centraline.':'Non ha risposto nessuna centralina.')+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Ora copia il registro e incollalo in chat.';
   $('exl').innerHTML=q.found.map(x=>`<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><span>${ECU[x.a]?esc(ECU[x.a])+', nome probabile':'Centralina non riconosciuta'}</span><b>${x.a.toString(16).toUpperCase().padStart(2,'0')}</b></div>`).join('')}
  catch{$('exm').textContent='Esplorazione interrotta. Premi Scollega e poi Collega.'}finally{$('exb').disabled=false}};
+const CV=[[0x72,'Modulo posteriore (REM)'],[0x40,'Modulo anteriore (FEM)'],[0x60,'Quadro strumenti'],[0x63,'Radio e schermo'],[0x78,'Clima'],[0x10,'Gateway centrale'],[0x17,'Centralina 17']];let cvF=0;const h4=n=>n.toString(16).toUpperCase().padStart(4,'0');
+$('cvs').innerHTML=CV.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+const cvGet=a=>{try{return JSON.parse(localStorage.getItem(KEY+'-did-'+a))||[]}catch{return[]}};
+const cvUi=(on,obs)=>{$('cvb').hidden=$('cvw').hidden=!!on;$('cvx').hidden=!on;$('cvo').hidden=!obs;$('cvs').disabled=$('exb').disabled=!!on};
+const cvInfo=()=>{const n=cvGet(+$('cvs').value).length;$('cvm').textContent=n?'Valori già trovati su questa centralina: '+n+'.':'Su questa centralina non ho ancora cercato.'};
+$('cvs').onchange=cvInfo;cvInfo();
+$('cvx').onclick=()=>{obd?.halt();$('cvm').textContent='Mi fermo.'};
+$('cvo').onclick=()=>{cvF=cvF?0:1;$('cvo').setAttribute('aria-pressed',!!cvF);$('cvo').textContent=cvF?'Ostacolo tolto':'Ostacolo vicino'};
+const cvPre=()=>!obd?.on?'Collega prima il Veepeak.':S.vel>0?'Si fa solo ad auto ferma.':'';
+$('cvb').onclick=async()=>{const e=cvPre();if(e)return void($('cvm').textContent=e);const a=+$('cvs').value;cvUi(1,0);$('cvl').textContent='';
+ try{const q=await obd.sweep(a,0xD000,0xDFFF,(x,n)=>{$('cvm').textContent='Cerco: '+Math.round(x*100)+'%. Trovati finora: '+n+'.'});
+  if(q.err)$('cvm').textContent='L\'adattatore ha rifiutato i comandi necessari.';
+  else{if(q.hits.length)try{localStorage.setItem(KEY+'-did-'+a,JSON.stringify(q.hits.map(x=>x[0])))}catch{}
+   $('cvm').textContent=(q.silent?'La centralina ha smesso di rispondere. ':q.stopped?'Ricerca fermata. ':'Ricerca finita. ')+'Valori trovati: '+q.hits.length+'.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Copia il registro e incollalo in chat.'}}
+ catch{$('cvm').textContent='Ricerca interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0)}};
+$('cvw').onclick=async()=>{const e=cvPre();if(e)return void($('cvm').textContent=e);const a=+$('cvs').value,d=cvGet(a);if(!d.length)return void($('cvm').textContent='Prima premi Cerca valori su questa centralina.');
+ cvF=0;$('cvo').textContent='Ostacolo vicino';$('cvo').setAttribute('aria-pressed','false');cvUi(1,1);$('cvl').textContent='';
+ try{const q=await obd.watch(a,d,()=>cvF,(p,s,rows)=>{const c=rows.filter(x=>x[2]);$('cvm').textContent='Passate a campo libero: '+p[0]+', con ostacolo: '+p[1]+'. Ogni passata dura circa '+(s<1.5?'un secondo':Math.round(s)+' secondi')+'. Candidati: '+c.length+'.';
+   $('cvl').innerHTML=c.concat(rows.filter(x=>!x[2])).slice(0,40).map(x=>`<div style="border-bottom:1px solid var(--line);padding:4px 0">${h4(x[0])} ${esc(x[1].slice(0,40))} <span class="m">${x[2]?'segue l\'ostacolo':'varia'}</span></div>`).join('')});
+  $('cvm').textContent=q.err?'L\'adattatore ha rifiutato i comandi necessari.':'Osservazione finita.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Copia il registro e incollalo in chat.'}
+ catch{$('cvm').textContent='Osservazione interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0)}};
 function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}
 const dimmi=x=>{$('vs').textContent=x;fonte()};
 const vero=()=>{if(!live){live=true;stripS();errs=[];letti=false;mon=null;errori();viaggi()}fonte();draw()};

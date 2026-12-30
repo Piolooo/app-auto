@@ -304,7 +304,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=15"></script>
+<script src="obd.js?v=16"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -543,12 +543,12 @@ const AIR=0x01,h2=n=>n.toString(16).toUpperCase().padStart(2,'0'),h4=n=>n.toStri
 const DN={'114-D640':'Sensori di parcheggio attivi','114-D64B':'Sensore dietro 1 (cm)','114-D64C':'Sensore dietro 2 (cm)','114-D64E':'Sensore dietro 3 (cm)','114-D64D':'Sensore dietro 4 (cm)','114-D67C':'Zone di distanza dietro (cm)'};let ecus=jget('-ecu',[0x10,0x17,0x1C,0x29,0x30,0x40,0x60,0x63,0x72,0x78]).filter(a=>a!==AIR),cvA=null,cvF=0,cvBusy=0,cvQ=0,cvOld={},cvEd=null,nomi=jget('-nomi',{});
 const cvVal=a=>jget('-val-'+a,{}),ecuN=a=>ECU[a]||'Centralina '+h2(a);
 const cvFmt=v=>v.length<=4?parseInt(v,16)+' ('+v+')':(v.match(/../g)||[]).slice(0,20).join(' ')+(v.length>40?' …':'');
-function ceList(){$('cel').innerHTML=ecus.map(a=>{const n=Object.keys(cvVal(a)).length;return`<button data-a="${a}" aria-pressed="${a===cvA}"><span>${esc(ecuN(a))}</span><small>${n?n===1?'1 valore':n+' valori':'da cercare'}</small></button>`}).join('')}
+if(!ecus.includes(0x12))ecus.unshift(0x12);function ceList(){$('cel').innerHTML=ecus.map(a=>{const n=Object.keys(cvVal(a)).length;return`<button data-a="${a}" aria-pressed="${a===cvA}"><span>${esc(ecuN(a))}</span><small>${n?n===1?'1 valore':n+' valori':'da cercare'}</small></button>`}).join('')}
 function cvRows(a,vals,cand={}){const k=Object.keys(vals).sort();$('cvl').innerHTML=k.map(d=>{const v=vals[d],ch=cvOld[d]!=null&&cvOld[d]!==v;return`<button data-d="${d}"><span>${esc(nomi[a+'-'+d]||DN[a+'-'+d]||'Valore '+d)}${cand[d]?' <small>segue la prova</small>':''}</span><b${ch?' style="color:var(--acc)"':''}>${esc(cvFmt(v))}</b></button>`}).join('');cvOld={...vals}}
 function ceOpen(a){cvA=a;cvOld={};cvEd=null;$('cne').hidden=true;$('cev').hidden=false;$('cen').textContent=ecuN(a);const v=cvVal(a),n=Object.keys(v).length;$('cvm').textContent=n?'Valori dell\'ultima lettura. Premi Leggi dal vivo per aggiornarli.':'Qui non ho ancora cercato: premi Cerca valori.';cvRows(a,v);ceList()}
 const cvUi=(on,live2)=>{cvBusy=on;for(const i of['cvb','cvw','cva','exb'])$(i).hidden=!!on;$('cvx').hidden=!on;$('cvo').hidden=!live2;for(const b of $('cel').children)b.disabled=!!on};
 const cvPre=()=>!obd?.on?'Collega prima il Veepeak.':S.vel>0?'Si fa solo ad auto ferma.':'';
-async function cvSweep(a,pre=''){const q=await obd.sweep(a,0xD000,0xDFFF,(x,n)=>{$('cvm').textContent=pre+'Cerco: '+Math.round(x*100)+'%. Trovati finora: '+n+'.'});
+async function cvSweep(a,pre=''){const q=await obd.sweep(a,a===0x12?0x4000:0xD000,a===0x12?0x5FFF:0xDFFF,(x,n)=>{$('cvm').textContent=pre+'Cerco: '+Math.round(x*100)+'%. Trovati finora: '+n+'.'});
  if(!q.err&&q.hits.length){const o={};for(const[d,v]of q.hits)o[h4(d)]=v.slice(0,64);jset('-val-'+a,o)}return q}
 const cvEnd=q=>q.err?'L\'adattatore ha rifiutato i comandi necessari.':(q.silent?'La centralina ha smesso di rispondere. ':q.stopped?'Ricerca fermata. ':'Ricerca finita. ')+'Valori trovati: '+q.hits.length+'.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.');
 $('cel').onclick=e=>{const b=e.target.closest('button');if(b&&!cvBusy){ceOpen(+b.dataset.a);$('cev').scrollIntoView({block:'start'})}};
@@ -568,7 +568,7 @@ $('cns').onclick=()=>{const t=$('cni').value.trim().slice(0,40),k=cvA+'-'+cvEd;i
 $('exb').onclick=async()=>{const e=cvPre();if(e)return void($('exm').textContent=e);cvUi(1,0);
  try{const q=await obd.explore(x=>{$('exm').textContent='Cerco le centraline: '+Math.round(x*100)+'%'});
   if(q.err){$('exm').textContent='Con questo collegamento non posso esplorare le centraline.';return}
-  if(q.found.length){ecus=q.found.map(x=>x.a).filter(a=>a!==AIR);jset('-ecu',ecus)}
+  if(q.found.length){ecus=q.found.map(x=>x.a).filter(a=>a!==AIR);if(!ecus.includes(0x12))ecus.unshift(0x12);jset('-ecu',ecus)}
   $('exm').textContent=(q.found.length?q.found.length===1?'Ha risposto una centralina.':'Hanno risposto '+q.found.length+' centraline.':'Non ha risposto nessuna centralina.')+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')}
  catch{$('exm').textContent='Esplorazione interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0);ceList()}};
 $('lg2').onclick=async()=>{const x=(obd?.log||[]).join('\n')||'Registro vuoto: premi prima Collega.';$('lg2t').value=x;try{await navigator.clipboard.writeText(x);$('lg2m').textContent='Copiato. Incollalo in chat.'}catch{$('lg2t').hidden=false;$('lg2t').select();$('lg2m').textContent='Seleziona il testo qui sotto e copialo.'}};

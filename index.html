@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La mia 114d</title>
-<meta name="claude:search" content="Prototipo interattivo in italiano di un'app per telefono che legge i dati di un'auto diesel da un adattatore OBD2 Bluetooth. Mostra l'auto vista dall'alto con le parti colorate in base alla temperatura, un contagiri, tutti i sensori con grafico, errori motore, viaggi, prova 0-100, luci LED interne da colorare e collegare via Bluetooth, abitacolo 3D interattivo, foto della propria auto con spie trascinabili, avvisi e colori. Usa dati simulati. Cruscotto OBD, computer di bordo, car dashboard.">
+<meta name="claude:search" content="Prototipo interattivo in italiano di un'app per telefono che legge i dati di un'auto diesel da un adattatore OBD2 Bluetooth. Mostra l'auto vista dall'alto con le parti colorate in base alla temperatura, un contagiri, tutti i sensori con grafico, errori motore, viaggi, prova 0-100, luci LED interne da colorare e collegare via Bluetooth, abitacolo 3D interattivo, foto della propria auto con spie trascinabili, avvisi e colori. Legge i dati veri via Bluetooth oppure dati simulati. Cruscotto OBD, computer di bordo, car dashboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#12302f;--deep:#0b2221;--up:#1c4342;--line:#31605d;--ink:#f3f7f2;--mut:#a9c6c1;--acc:#ff8a70;--cold:#7cc4ee;--ok:#a5e8c8;--hot:#ff5b45;--paint:#e9ece8}
@@ -26,9 +26,10 @@ section[hidden],[hidden]{display:none!important}
 #sc{background:var(--deep);border:0;border-radius:12px;min-height:44px;padding:0 10px;font-size:16px;max-width:210px}
 #al{background:var(--hot);color:#2a0500;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
 </style>
-<div id="top" class="row"><label class="row" for="sc" style="gap:8px"><small>Dati simulati</small>
-<select id="sc"><option value="freddo">Partenza a freddo</option><option value="citta" selected>In città</option><option value="auto">Autostrada</option><option value="caldo">Surriscaldamento</option></select></label>
+<div id="top" class="row"><label class="row" for="sc" style="gap:8px"><small id="src">Dati simulati</small>
+<select id="sc"><option value="live">La mia auto</option><option value="freddo">Partenza a freddo</option><option value="citta" selected>In città</option><option value="auto">Autostrada</option><option value="caldo">Surriscaldamento</option></select></label>
 <button id="gear" aria-label="Impostazioni"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+<div id="vb" class="row" style="background:var(--deep);border-radius:12px;padding:10px 12px;margin-bottom:12px"><span id="vs" role="status">Collega il Veepeak per vedere i dati veri</span><button class="go" id="vc" style="flex:none">Collega</button></div>
 <div id="al" role="alert" hidden></div>
 
 <style>
@@ -132,7 +133,7 @@ section[hidden],[hidden]{display:none!important}
 #pr{width:92px;background:var(--deep);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
 </style>
 <section id="s-viaggi" hidden>
-<h1 id="th"></h1><p class="m">Viaggi di esempio. L'app registra finché resta aperta sul telefono.</p>
+<h1 id="th"></h1><p class="m" id="tn"></p>
 <div class="row" style="margin-top:8px"><label for="pr">Prezzo gasolio, €/litro</label><input id="pr" type="number" inputmode="decimal" step="0.01" min="0.5" max="4"></div>
 <div id="tl"></div>
 <h2>Prova 0-100</h2>
@@ -242,7 +243,7 @@ section[hidden],[hidden]{display:none!important}
 <h2>Riquadri nella schermata Auto</h2><div class="ts" id="ts"></div>
 <h2>Avvisami quando</h2><div id="sls"></div>
 <h2>Adattatore</h2>
-<div class="pn"><div class="row"><b>Veepeak BLE+</b><small>Simulato</small></div><p class="m">Al primo collegamento l'app chiede all'auto quali dati supporta e nasconde quelli che mancano.</p></div>
+<div class="pn"><div class="row"><b>Veepeak BLE+</b><small id="v2">Non collegato</small></div><p class="m">L'app chiede all'auto quali dati supporta e mostra solo quelli. Legge e basta: scrive soltanto quando premi Cancella errori.</p><button id="lgc" style="margin-top:10px">Copia registro</button><p class="m" id="lgm" role="status">Se qualcosa non va, copialo e incollalo in chat.</p><textarea id="lgt" readonly hidden rows="8" aria-label="Registro del collegamento" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px"></textarea></div>
 <h2>Cosa resta fuori</h2>
 <ul><li>Logo, luci e start/stop: si cambiano con BimmerCode.</li><li>Pressione delle singole gomme: non è tra i dati standard.</li></ul>
 </section>
@@ -257,6 +258,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
+<script src="obd.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -264,15 +266,27 @@ const KEY='app114d';let P={paint:'#e9ece8',acc:'#ff8a70',tiles:['vel','rpm','con
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lim:{...P.lim,...s.lim},led:{...P.led,...s.led}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
 const A='Quasi certo: dato OBD2 standard',B='Da verificare sulla tua auto',C='Calcolato dall\'app';
-const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C]};
-const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0},H={};for(const k in D)H[k]=[];
-const K=[8,15,24,34,45,55];let sc='citta',t=0,sel='co',tab='auto',errs;
+const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C],oil:['Temperatura olio','°C',0,A],egt:['Gas di scarico','°C',0,A],ped:['Pedale acceleratore','%',0,A]};
+const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0,oil:null,egt:null,ped:null},H={};for(const k in D)H[k]=[];
+const K=[8,15,24,34,45,55];let live=false,obd=null,sc='citta',t=0,sel='co',tab='auto',errs;
 const E=[['P0380','Circuito candelette','Una candeletta o la loro centralina non risponde bene. A freddo l\'avviamento può essere più lento.','780 giri, liquido 6 °C, auto ferma'],['P0401','Ricircolo gas (EGR) insufficiente','Passa meno gas di scarico del previsto, spesso per sporco nella valvola EGR.','1.950 giri, liquido 87 °C, 64 km/h']];errs=[...E];
-const show=k=>k==='gear'?(S.gear||'N'):k==='cons'&&S.vel<5?'–':f(S[k],D[k][2]);
+const show=k=>S[k]==null?'–':k==='gear'?(S.gear||'N'):k==='cons'&&S.vel<5?'–':f(S[k],D[k][2]);
 const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-p)+parseInt(b.substr(i,2),16)*p).toString(16).padStart(2,'0')).join('');
 const heat=(x,c,o,h)=>x<o?mix('#7cc4ee','#a5e8c8',cl((x-c)/(o-c),0,1)):mix('#a5e8c8','#ff5b45',cl((x-o-(h-o)*.4)/((h-o)*.6),0,1));
-function start(s){sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
-function step(d){t+=d;
+function start(s){live=false;S.oil=S.egt=S.ped=null;S.ia??=24;S.amb=8;S.fuel=62;S.rpm??=850;S.vel??=0;sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
+const kosc=[8,15,24,34,45,55];try{const a=JSON.parse(localStorage.getItem(KEY+'-marce'));if(a?.length===6)a.forEach((x,i)=>K[i]=x)}catch{}
+let trip=null,trips=[],race=null;try{trips=JSON.parse(localStorage.getItem(KEY+'-viaggi'))||[]}catch{}
+const stripS=()=>{for(const k in D){S[k]=null;H[k]=[]}};
+function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','ia','ba','maf','rail','amb','fuel','oil','egt','ped'])S[k]=g(k);
+ S.tu=v.map==null?null:Math.max(0,(v.map-(v.baro??101))/100);
+ S.lh=v.rpm==null?null:v.rpm<300?0:v.lh??(v.maf&&v.lam>.5&&v.lam<1.99?v.maf*3600/(14.5*v.lam*835):v.load==null?null:v.load/100*235*v.rpm/9549*.257);
+ S.cons=S.lh==null||v.vel==null?null:v.vel>5?cl(S.lh/v.vel*100,0,30):0;
+ S.gear=0;if(v.vel>6&&v.rpm>700){const q=v.vel/v.rpm*1000;let b=0;K.forEach((x,i)=>{if(Math.abs(q/x-1)<Math.abs(q/K[b]-1))b=i});if(Math.abs(q/K[b]-1)<.12){S.gear=b+1;if(v.vel>12&&Math.abs(kosc[b]/q-1)<.2)K[b]+=(q-K[b])*.01}}
+ if(race)gara(v.vel)}
+let tl0=0,ts=0;function corsa(){const n=performance.now(),d=tl0?Math.min(2,(n-tl0)/1000):0;tl0=n;if(!live||!obd?.on||S.vel==null||performance.now()-obd.at>3000)return;
+ if(!trip){if(S.vel<3)return;trip={id:Date.now(),km:0,l:0,s:0}}trip.km+=S.vel*d/3600;trip.l+=(S.lh||0)*d/3600;trip.s+=d;
+ if(n-ts>10000&&trip.km>.1){ts=n;const i=trips.findIndex(x=>x.id===trip.id);i<0?trips.unshift({...trip}):trips[i]={...trip};trips=trips.slice(0,60);try{localStorage.setItem(KEY+'-viaggi',JSON.stringify(trips));localStorage.setItem(KEY+'-marce',JSON.stringify(K))}catch{}if(tab==='viaggi')viaggi()}}
+function step(d){if(live){corsa();for(const k in D)if(S[k]!=null){H[k].push(S[k]);if(H[k].length>240)H[k].shift()}return}t+=d;
  const w=t%46,city=w<6?0:w<18?(w-6)*4.2:w<30?50+4*Math.sin(w):w<38?50-(w-30)*6.2:0;
  const tg=sc==='auto'?126+7*Math.sin(t/7):sc==='caldo'?88+6*Math.sin(t/6):city,dv=cl(tg-S.vel,-9*d,5*d);S.vel=Math.max(0,S.vel+dv);
  const v=S.vel,ac=dv/d;let g=0;if(v>3){g=1;while(g<6&&v/K[g-1]*1000>(sc==='auto'?2600:2150))g++}
@@ -282,7 +296,7 @@ function step(d){t+=d;
  S.ia+=((S.amb+(v<10?20:12)+S.tu*8)-S.ia)*.05;S.ba=14.2+(Math.random()-.5)*.08;
  S.maf=S.rpm/60*.8*(1+S.tu)*1.12*.85/1;S.maf=cl(S.maf,5,140);S.rail=280+S.load*11;
  S.lh=g?cl(S.load/100*S.rpm/1000*4.4,.2,14):.6;S.cons=v>5?cl(S.lh/v*100,0,20):0;
- for(const k in D){H[k].push(S[k]);if(H[k].length>160)H[k].shift()}}
+ for(const k in D)if(S[k]!=null){H[k].push(S[k]);if(H[k].length>160)H[k].shift()}}
 const PK='app114d-foto',SP=[['co','Liquido','L'],['tu','Turbo','T'],['ia','Aria','A'],['ba','Batteria','B']];let pos={co:[50,45],tu:[62,45],ia:[38,45],ba:[80,55]},foto='';
 try{foto=localStorage.getItem(PK)||'';pos={...pos,...JSON.parse(localStorage.getItem(PK+'-pos')||'{}')}}catch{}
 $('ph').insertAdjacentHTML('beforeend',SP.map(x=>`<button class="k" id="k-${x[0]}" data-k="${x[0]}" aria-label="Spia ${x[1]}, trascinala">${x[2]}</button>`).join(''));
@@ -296,18 +310,18 @@ $('fi').onchange=e=>{const x=e.target.files[0];e.target.value='';if(!x)return;co
  im.onload=()=>{const z=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);foto=c.toDataURL('image/jpeg',.82);let ok=1;try{localStorage.setItem(PK,foto)}catch{ok=0}$('fm').textContent=ok?'La foto resta su questo telefono.':'Foto caricata, ma non salvata: alla riapertura andrà scelta di nuovo.';vista();go('auto');location.hash='auto'};
  im.onerror=()=>{URL.revokeObjectURL(u);$('fm').textContent='Non riesco ad aprire questa foto. Prova con un JPG o uno screenshot.'};im.src=u};
 function auto(){
- const c=S.co,L=P.lim.co,q=c>=L?['Motore troppo caldo','Fermati appena puoi in sicurezza e spegni il motore.']:c<60?['Motore freddo','Resta sotto '+f(P.lim.rf)+' giri finché non si scalda.']:c<80?['Si sta scaldando','Ancora qualche minuto prima di tirare le marce.']:['Motore pronto','Liquido in temperatura. L\'olio si scalda un po\' dopo.'];
+ const c=S.co,L=P.lim.co,q=c==null?['In attesa dei dati',obd?.on?'Accendi il quadro o il motore.':'Collega il Veepeak con il quadro acceso.']:live&&S.rpm<300?['Motore spento','Liquido a '+f(c)+' °C.']:c>=L?['Motore troppo caldo','Fermati appena puoi in sicurezza e spegni il motore.']:c<60?['Motore freddo','Resta sotto '+f(P.lim.rf)+' giri finché non si scalda.']:c<80?['Si sta scaldando','Ancora qualche minuto prima di tirare le marce.']:['Motore pronto','Liquido in temperatura. L\'olio si scalda un po\' dopo.'];
  $('st').textContent=q[0];$('stp').textContent=q[1];
  const e=heat(c,5,80,L),i=heat(S.ia,0,25,70),u=mix('#7cc4ee','#ff8a70',cl(S.tu/1.4,0,1));
- $('p-en').setAttribute('fill',e);$('gw0').setAttribute('stop-color',e);$('gw1').setAttribute('stop-color',e);$('p-ic').setAttribute('fill',i);$('p-tu').setAttribute('stroke',u);$('p-tc').setAttribute('fill',u);$('p-ba').setAttribute('fill',S.ba<P.lim.ba?'#ff5b45':'#a5e8c8');
+ $('p-en').setAttribute('fill',e);$('gw0').setAttribute('stop-color',e);$('gw1').setAttribute('stop-color',e);$('p-ic').setAttribute('fill',i);$('p-tu').setAttribute('stroke',u);$('p-tc').setAttribute('fill',u);$('p-ba').setAttribute('fill',S.ba!=null&&S.ba<P.lim.ba?'#ff5b45':'#a5e8c8');
  const ld=led();$('ag').setAttribute('stroke',ld.f);$('ag').style.opacity=ld.o;
- if(foto){const cc={co:heat(S.co,5,80,P.lim.co),tu:mix('#7cc4ee','#ff8a70',cl(S.tu/1.4,0,1)),ia:heat(S.ia,0,25,70),ba:S.ba<P.lim.ba?'#ff5b45':'#a5e8c8'};for(const k in cc)$('k-'+k).style.background=cc[k];$('pgl').style.background=ld.f;$('pgl').style.opacity=ld.o;
- $('pc').innerHTML=SP.map(x=>`<div><small>${x[1]}</small><b style="color:${cc[x[0]]}">${f(S[x[0]],x[0]==='tu'||x[0]==='ba'?1:0)}${{co:'°',ia:'°',tu:' bar',ba:' V'}[x[0]]}</b></div>`).join('')}
- $('l-co').textContent=show('co')+'°';$('l-ia').textContent=show('ia')+'°';$('l-tu').textContent=f(S.tu,1)+' bar';$('l-ba').textContent=show('ba')+' V';
+ if(foto){const cc={co:heat(S.co,5,80,P.lim.co),tu:mix('#7cc4ee','#ff8a70',cl(S.tu/1.4,0,1)),ia:heat(S.ia,0,25,70),ba:S.ba!=null&&S.ba<P.lim.ba?'#ff5b45':'#a5e8c8'};for(const k in cc)$('k-'+k).style.background=cc[k];$('pgl').style.background=ld.f;$('pgl').style.opacity=ld.o;
+ $('pc').innerHTML=SP.map(x=>`<div><small>${x[1]}</small><b style="color:${cc[x[0]]}">${S[x[0]]==null?'–':f(S[x[0]],x[0]==='tu'||x[0]==='ba'?1:0)}${{co:'°',ia:'°',tu:' bar',ba:' V'}[x[0]]}</b></div>`).join('')}
+ $('l-co').textContent=show('co')+'°';$('l-ia').textContent=show('ia')+'°';$('l-tu').textContent=S.tu==null?'–':f(S.tu,1)+' bar';$('l-ba').textContent=show('ba')+' V';
  $('tiles').innerHTML=P.tiles.map(k=>`<div><small>${D[k][0]}</small><b>${show(k)} <i>${D[k][1]}</i></b></div>`).join('')}
 const hsl=(h,l=.55)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
 const FX={fisso:['Fisso','Resta sul colore scelto.'],respiro:['Respiro','La luce sale e scende piano.'],arco:['Arcobaleno','I colori scorrono lentamente.'],temp:['Temperatura','Blu a motore freddo, verde quando è pronto, rosso se scalda troppo.'],giri:['Giri','Passa dal tuo colore al rosso quando sali di giri.']};
-function led(){const l=P.led,n=l.fx,q=a=>n==='arco'?hsl((performance.now()/60+a)%360):n==='temp'?heat(S.co,5,80,P.lim.co):n==='giri'?mix(a?l.p:l.f,'#ff2a1a',cl((S.rpm-1200)/2000,0,1)):a?l.p:l.f;
+function led(){const l=P.led,n=l.fx,q=a=>n==='arco'?hsl((performance.now()/60+a)%360):n==='temp'?heat(S.co??80,5,80,P.lim.co):n==='giri'?mix(a?l.p:l.f,'#ff2a1a',cl((S.rpm-1200)/2000,0,1)):a?l.p:l.f;
  return{f:q(0),p:q(60),o:l.on?l.br/100*(n==='respiro'?.6+.4*Math.sin(performance.now()/900):1):0}}
 function luci(){const c=led(),o=c.o?.15+.85*c.o:0;const y=$('cab').style;y.setProperty('--lf',c.f);y.setProperty('--lp',c.p);y.setProperty('--lo',o);foto2(c)}
 const LC=['#ff2a1a','#ff7a1a','#ffd23c','#35e07a','#27d3e6','#2f8cff','#a04dff','#ff4fae','#ffffff'];
@@ -339,7 +353,7 @@ $('bl').onclick=e=>{const k=e.target.dataset.b;if(k)conn(k)};$('bo').value=P.ord
 blu(navigator.bluetooth?'Prima chiudi Lotus Lantern: la centralina di solito accetta un solo telefono.':'Anteprima: qui i comandi muovono solo il disegno. Per i LED veri serve Bluefy.');
 let g3='',g3p;
 const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.body.append(e)});
-const st3=()=>{const c=led();return{f:c.f,p:c.p,o:c.o,vel:S.vel,rpm:S.rpm,co:S.co,gear:S.gear}};
+const st3=()=>{const c=led();return{f:c.f,p:c.p,o:c.o,vel:S.vel||0,rpm:S.rpm||0,co:S.co||0,gear:S.gear}};
 function scena(){const want=P.v3!==false&&g3!=='no'&&!ab,live=want&&tab==='luci'&&!document.hidden,show=want&&g3==='ok';
  $('c3').className=show?'on':'';$('cab').style.display=ab||show?'none':'';$('a3').hidden=!!ab||g3==='no';$('a3').textContent=P.v3!==false?'Disegno semplice':'Vista 3D';
  $('c3h').hidden=!want&&!(g3==='no'&&!ab);$('c3h').textContent=g3==='no'?'La vista 3D non è disponibile qui: resta il disegno.':show?'Trascina per guardarti intorno. Doppio tocco per tornare al centro.':'Carico la vista 3D.';
@@ -378,23 +392,31 @@ const pt=(a,r)=>[200+r*Math.cos(a),190+r*Math.sin(a)],ang=x=>Math.PI*(.8+1.4*cl(
 function guida(){let s=`<path d="${arc(0,5500,158)}" fill="none" stroke="var(--deep)" stroke-width="26"/><path d="${arc(4700,5500,158)}" fill="none" stroke="#7a2c25" stroke-width="26"/><path d="${arc(0,Math.max(60,S.rpm),158)}" fill="none" stroke="var(--acc)" stroke-width="26"/>`;
  for(let i=0;i<=5;i++){const p=pt(ang(i*1000),127);s+=`<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" fill="var(--mut)" font-size="18">${i}</text>`}
  s+=`<text x="200" y="196" text-anchor="middle" fill="var(--ink)" font-size="104" font-weight="700">${show('vel')}</text><text x="200" y="224" text-anchor="middle" fill="var(--mut)" font-size="18">km/h</text><text x="200" y="292" text-anchor="middle" fill="var(--ink)" font-size="54" font-weight="600">${S.gear||'N'}</text><text x="200" y="316" text-anchor="middle" fill="var(--mut)" font-size="17">${show('rpm')} giri</text>`;$('g').innerHTML=s;
- $('hint').textContent=S.co<60&&S.rpm>P.lim.rf?'Piano, è ancora freddo':S.gear&&S.gear<6&&S.rpm>2000&&S.load<70?'Puoi salire in '+(S.gear+1)+'ª':S.gear>2&&S.rpm<1250&&S.load>45?'Scala in '+(S.gear-1)+'ª':'';
+ $('hint').textContent=S.co!=null&&S.co<60&&S.rpm>P.lim.rf?'Piano, è ancora freddo':S.gear&&S.gear<6&&S.rpm>2000&&S.load<70?'Puoi salire in '+(S.gear+1)+'ª':S.gear>2&&S.rpm<1250&&S.load>45?'Scala in '+(S.gear-1)+'ª':'';
  $('bars').innerHTML=[['tu',1.5],['load',100],['cons',12]].map(([k,m])=>`<div class="bar"><div class="row"><span>${D[k][0]}</span><b>${show(k)} ${D[k][1]}</b></div><div class="t"><i style="width:${cl(S[k]/m*100,0,100)}%"></i></div></div>`).join('')}
 $('dl').innerHTML=Object.keys(D).map(k=>`<button data-k="${k}"><span>${D[k][0]}</span><b id="d-${k}"></b><small>${D[k][3]}</small></button>`).join('');
 $('dl').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;draw();scrollTo({top:0})}};
-function dati(){for(const k in D)$('d-'+k).textContent=show(k)+' '+D[k][1];for(const b of $('dl').children)b.setAttribute('aria-pressed',b.dataset.k===sel);
- const h=H[sel],lo=Math.min(...h),hi=Math.max(...h),n=D[sel][2];$('cn').textContent=D[sel][0];$('cv').textContent=show(sel);$('cm').textContent=`${D[sel][1]?D[sel][1]+', ':''}minimo ${f(lo,n)}, massimo ${f(hi,n)}`;
+function dati(){for(const k in D){const b=$('d-'+k),no=S[k]==null;b.textContent=show(k)+' '+D[k][1];b.parentNode.hidden=no;b.nextElementSibling.textContent=!live?D[k][3]:/^Calc/.test(D[k][3])?D[k][3]:k==='ba'?'Misurata dall\'adattatore':'Letto dall\'auto'}if(S[sel]==null)sel=Object.keys(D).find(k=>S[k]!=null)||'co';for(const b of $('dl').children)b.setAttribute('aria-pressed',b.dataset.k===sel);
+ const h=H[sel].length?H[sel]:[0],lo=Math.min(...h),hi=Math.max(...h),n=D[sel][2];$('cn').textContent=D[sel][0];$('cv').textContent=show(sel);$('cm').textContent=`${D[sel][1]?D[sel][1]+', ':''}minimo ${f(lo,n)}, massimo ${f(hi,n)}`;
  const s=$('ch'),w=s.clientWidth||360,pad=Math.max((hi-lo)*.15,.5),y=v=>170-(v-lo+pad)/(hi-lo+2*pad)*150,x=i=>i/(Math.max(h.length,2)-1)*w,l=h.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L');
  s.setAttribute('viewBox',`0 0 ${w} 190`);s.innerHTML=`<path d="M0 190L${l}L${w} 190Z" fill="var(--acc)" opacity=".22"/><path d="M${l}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`}
-function errori(msg){const n=errs.length;$('eh').textContent=n?n+' errori nel motore':'Nessun errore';$('ep').textContent=msg||(n?'Errori di esempio, non della tua auto.':'Il motore non segnala guasti.');
- $('el').innerHTML=errs.map(e=>`<div class="er"><b>${e[0]}</b> <strong>${e[1]}</strong><p>${e[2]}</p><small>Quando è successo: ${e[3]}</small></div>`).join('');$('cl').hidden=!n;$('cf').hidden=true;
- $('ck').innerHTML=['Alimentazione','Componenti','EGR','Filtro DPF','Turbo','Ossidi di azoto'].map((x,i)=>`<div>${x}<span style="color:var(--${n&&i!==2?'ok':'acc'})">${n&&i!==2?'Completo':'In corso'}</span></div>`).join('')}
-$('cl').onclick=()=>{$('cf').hidden=false};$('cx').onclick=()=>{$('cf').hidden=true};$('cy').onclick=()=>{errs=[];errori('Errori cancellati. Guida qualche giorno e rileggi.')};$('rd').onclick=()=>{errs=[...E];errori()};
+let mon=null,letti=false;const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function errori(msg){const n=errs.length;$('eh').textContent=live&&!letti?'Errori del motore':n?n===1?'1 errore nel motore':n+' errori nel motore':'Nessun errore';$('ep').textContent=msg||(live&&!letti?obd?.on?'Premi Leggi per interrogare la centralina.':'Collega il Veepeak per leggerli.':n?live?'Letti adesso dalla tua auto.':'Errori di esempio, non della tua auto.':'Il motore non segnala guasti.');
+ $('el').innerHTML=errs.map(e=>`<div class="er"><b>${esc(e[0])}</b> <strong>${esc(e[1])}</strong><p>${esc(e[2])}</p>${e[3]?`<small>Quando è successo: ${esc(e[3])}</small>`:''}</div>`).join('');$('rd').textContent=live&&!letti?'Leggi':'Leggi di nuovo';$('cl').hidden=!n;$('cf').hidden=true;
+ $('ck').innerHTML=(live?mon||[]:['Alimentazione','Componenti','EGR','Filtro DPF','Turbo','Ossidi di azoto'].map((x,i)=>[x,n&&i!==2])).map(x=>`<div>${esc(x[0])}<span style="color:var(--${x[1]?'ok':'acc'})">${x[1]?'Completo':'In corso'}</span></div>`).join('')||'<span class="m">Li vedi dopo la lettura.</span>'}
+async function leggi(){if(!live){errs=[...E];return errori()}if(!obd?.on)return errori('Collega prima il Veepeak.');$('rd').disabled=true;$('ep').textContent='Leggo la centralina…';
+ try{const q=await obd.codes();if(!q.ok)return errori('La centralina non ha risposto. Accendi il quadro e riprova.');letti=true;mon=q.mon;errs=q.list.map(([c,tipo])=>[c,DTC[c]||'Codice non in elenco',(DTC[c]?'':'Incollalo in chat e ti dico cosa vuol dire. ')+tipo+'.',q.fr?.c===c?[q.fr.rpm!=null&&f(q.fr.rpm)+' giri',q.fr.co!=null&&'liquido '+f(q.fr.co)+' °C',q.fr.vel!=null&&f(q.fr.vel)+' km/h'].filter(Boolean).join(', '):'']);errori(q.mil?'La spia motore è accesa.':'')}catch{errori('Lettura interrotta. Riprova.')}finally{$('rd').disabled=false}}
+$('cl').onclick=()=>{$('cf').hidden=false};$('cx').onclick=()=>{$('cf').hidden=true};$('rd').onclick=leggi;
+$('cy').onclick=async()=>{if(!live){errs=[];return errori('Errori cancellati. Guida qualche giorno e rileggi.')}if(!obd?.on)return errori('Collega prima il Veepeak.');if(S.rpm==null||S.rpm>0){$('cf').hidden=true;$('ep').textContent='Spegni il motore e lascia il quadro acceso, poi riprova.';return}
+ $('cy').disabled=true;try{const ok=await obd.clear();if(ok)await leggi();else{$('cf').hidden=true;$('ep').textContent='La centralina non ha confermato la cancellazione.'}}catch{errori('Cancellazione interrotta.')}finally{$('cy').disabled=false}};
 const T=[['Casa, lavoro','Lunedì, 24 min',18.4,5.1],['Autostrada','Domenica, 1 h 12 min',124,4.1],['Giro in centro','Sabato, 31 min',9.7,6.4]];
-function viaggi(){const k=T.reduce((a,x)=>a+x[2],0),l=T.reduce((a,x)=>a+x[2]*x[3]/100,0);$('th').textContent=f(k)+' km con '+f(l*P.price,2)+' €';
- $('tl').innerHTML=T.map(x=>`<div><div class="row"><b>${x[0]}</b><b>${f(x[2]*x[3]/100*P.price,2)} €</b></div><div class="t"><i style="width:${x[3]/8*100}%"></i></div><div class="row"><small>${x[1]}, ${f(x[2],1)} km</small><small>${f(x[3],1)} l/100 km</small></div></div>`).join('')}
+const dur=x=>x>=3600?Math.floor(x/3600)+' h '+Math.round(x%3600/60)+' min':Math.max(1,Math.round(x/60))+' min';
+function viaggi(){const own=trips.length||live,L=own?trips.map(x=>[new Date(x.id).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'short'}),new Date(x.id).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+', '+dur(x.s),x.km,x.l/Math.max(x.km,.01)*100]):T,k=L.reduce((a,x)=>a+x[2],0),l=L.reduce((a,x)=>a+x[2]*x[3]/100,0);$('th').textContent=L.length?f(k,k<20?1:0)+' km con '+f(l*P.price,2)+' €':'Nessun viaggio ancora';$('tn').textContent=own?'Registra mentre il Veepeak è collegato e l\'app è aperta. Il consumo è stimato.':'Viaggi di esempio. I tuoi compaiono dopo il primo giro con il Veepeak collegato.';
+ $('tl').innerHTML=L.map(x=>`<div><div class="row"><b>${x[0]}</b><b>${f(x[2]*x[3]/100*P.price,2)} €</b></div><div class="t"><i style="width:${cl(x[3]/8*100,0,100)}%"></i></div><div class="row"><small>${x[1]}, ${f(x[2],1)} km</small><small>${f(x[3],1)} l/100 km</small></div></div>`).join('')}
 $('pr').value=P.price;$('pr').oninput=e=>{const v=parseFloat(e.target.value);if(v>0){P.price=v;save();viaggi()}};
-let z=0;$('zb').onclick=()=>{clearInterval(z);const t0=performance.now();$('zr').textContent='In corso';z=setInterval(()=>{const s=(performance.now()-t0)/1000,v=Math.min(100,125*(1-Math.exp(-s/7.7)));$('zv').textContent=f(s,1);$('zs').textContent=f(v);if(v>=100){clearInterval(z);$('zr').textContent='Risultato simulato'}},100)};
+function gara(v){const n=performance.now();if(race.t0==null){if(v>0){if(race.fermo){race.t0=race.fermo;$('zr').textContent='In corso'}}else race.fermo=n;$('zs').textContent=f(v);race.p=[n,v];if(!race.fermo)$('zr').textContent='Fermati per iniziare';else if(race.t0==null)$('zr').textContent='Pronto: parti quando vuoi';return}
+ $('zs').textContent=f(v);$('zv').textContent=f((n-race.t0)/1000,1);if(v>=100){const[a,b]=race.p,x=v>b?a+(n-a)*(100-b)/(v-b):n;$('zv').textContent=f((x-race.t0)/1000,1);$('zr').textContent='Risultato indicativo';race=null}else if(v<1&&n-race.t0>3000){race=null;$('zr').textContent='Prova annullata'}else race.p=[n,v]}
+let z=0;$('zb').onclick=()=>{clearInterval(z);if(live){if(!obd?.on){$('zr').textContent='Collega il Veepeak';return}race={};$('zv').textContent='0,0';return}const t0=performance.now();$('zr').textContent='In corso';z=setInterval(()=>{const s=(performance.now()-t0)/1000,v=Math.min(100,125*(1-Math.exp(-s/7.7)));$('zv').textContent=f(s,1);$('zs').textContent=f(v);if(v>=100){clearInterval(z);$('zr').textContent='Risultato simulato'}},100)};
 const sw=(id,key,a)=>{const r=()=>$(id).innerHTML=a.map(([c,n])=>`<button style="background:${c}" data-c="${c}" aria-label="${n}" aria-pressed="${P[key]===c}"></button>`).join('');r();$(id).onclick=e=>{const c=e.target.dataset.c;if(c){P[key]=c;save();look();r()}}};
 const look=()=>{document.documentElement.style.setProperty('--paint',P.paint);document.documentElement.style.setProperty('--acc',P.acc)};look();
 sw('sp','paint',[['#e9ece8','Bianco'],['#9aa3a5','Argento'],['#4a5254','Grigio scuro'],['#1b2022','Nero'],['#1f4f8f','Blu'],['#a3221c','Rosso'],['#c9572b','Arancio']]);
@@ -404,14 +426,25 @@ $('ts').onchange=e=>{P.tiles[+e.target.id[2]]=e.target.value;save()};
 const L=[['co','Il liquido supera',95,115,1,'°C',0],['ba','La batteria scende sotto',11.5,13,.1,'V',1],['rf','A motore freddo supero',1800,3500,100,'giri',0]];
 $('sls').innerHTML=L.map(l=>`<div class="sl"><label class="row" for="lm-${l[0]}"><span>${l[1]}</span><b id="lv-${l[0]}">${f(P.lim[l[0]],l[6])} ${l[5]}</b></label><input id="lm-${l[0]}" type="range" min="${l[2]}" max="${l[3]}" step="${l[4]}" value="${P.lim[l[0]]}"></div>`).join('');
 $('sls').oninput=e=>{const k=e.target.id.slice(3),l=L.find(x=>x[0]===k);P.lim[k]=+e.target.value;$('lv-'+k).textContent=f(P.lim[k],l[6])+' '+l[5];save()};
-function draw(){const a=S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati appena puoi`:S.ba<P.lim.ba?`Batteria a ${show('ba')} V`:S.co<60&&S.rpm>P.lim.rf?'Motore freddo: abbassa i giri':'';$('al').hidden=!a;if($('al').textContent!==a)$('al').textContent=a;({auto,guida,dati,luci})[tab]?.()}
+function draw(){const a=S.co!=null&&S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati appena puoi`:S.ba!=null&&S.ba<P.lim.ba&&!(live&&S.ba<6)?`Batteria a ${show('ba')} V`:S.co!=null&&S.co<60&&S.rpm>P.lim.rf?'Motore freddo: abbassa i giri':'';$('al').hidden=!a;if($('al').textContent!==a)$('al').textContent=a;({auto,guida,dati,luci})[tab]?.()}
 const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Errori','M12 4l9 16H3zM12 10v4M12 17v.1'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
 $('nv').innerHTML=N.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
 const all=[...N.map(n=>n[0]),'altro'];
 function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena()}
 $('nv').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);location.hash=b.dataset.t}};$('gear').onclick=()=>{go('altro');location.hash='altro'};
 addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x!==tab)go(x)});
-$('sc').onchange=e=>start(e.target.value);
-vista();errori();viaggi();lui();try{const a=JSON.parse(localStorage.getItem(AK));if(a?.u)apri(a.u,a.taps||[])}catch{}start('citta');go(location.hash.slice(1));setInterval(()=>{step(.25);draw();tx()},250);
+function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}
+const dimmi=x=>{$('vs').textContent=x;fonte()};
+const vero=()=>{if(!live){live=true;stripS();errs=[];letti=false;mon=null;errori();viaggi()}fonte();draw()};
+const ERR={'nessun canale':'Questo dispositivo non è un lettore OBD. Scegli VEEPEAK.','non risponde':'Il lettore non risponde. Staccalo, reinseriscilo e chiudi Car Scanner.','auto muta':'Lettore ok, ma l\'auto non risponde. Accendi il quadro e riprova.'};
+async function veepeak(){if(obd?.on){obd.close();obd=null;trip=null;return dimmi('Scollegato')}
+ if(!navigator.bluetooth)return dimmi('Qui il Bluetooth non c\'è: apri la pagina con Bluefy');if(!window.OBD)return dimmi('Lettore non caricato: ricarica la pagina');
+ $('vc').disabled=true;const o=obd=new OBD({state:dimmi,data:v=>{if(obd===o&&live){reale(v);if(muto&&v.rpm!=null){muto=0;dimmi('Collegato al Veepeak')}}},silent:()=>{if(obd===o){muto=1;if(live)stripS();dimmi('L\'auto non risponde: accendi il quadro')}},lost:()=>{if(obd===o){trip=null;if(live)stripS();dimmi('Collegamento perso')}}});let muto=0;
+ try{await o.connect();trip=null;vero();dimmi('Collegato al Veepeak');try{navigator.bluetooth.setScreenDimEnabled?.(true);await navigator.wakeLock?.request('screen')}catch{}}
+ catch(e){o.note('Errore: '+e.name+' '+e.message);o.close();dimmi(e.name==='NotFoundError'?'Nessun dispositivo scelto':e.name==='SecurityError'||e.name==='NotAllowedError'?'Bluetooth bloccato qui: apri la pagina con Bluefy':ERR[e.message]||'Collegamento non riuscito: riprova')}finally{$('vc').disabled=false;fonte()}}
+$('vc').onclick=veepeak;
+$('lgc').onclick=async()=>{const x=(obd?.log||[]).join('\n')||'Registro vuoto: premi prima Collega.';$('lgt').value=x;try{await navigator.clipboard.writeText(x);$('lgm').textContent='Copiato. Incollalo in chat.'}catch{$('lgt').hidden=false;$('lgt').select();$('lgm').textContent='Seleziona il testo qui sotto e copialo.'}};
+$('sc').onchange=e=>{if(e.target.value==='live')return vero();start(e.target.value);errs=[...E];errori();viaggi();fonte()};
+vista();errori();viaggi();lui();try{const a=JSON.parse(localStorage.getItem(AK));if(a?.u)apri(a.u,a.taps||[])}catch{}start('citta');fonte();go(location.hash.slice(1));setInterval(()=>{step(.25);draw();tx()},250);
 }
 </script></body></html>

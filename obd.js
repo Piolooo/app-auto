@@ -1,0 +1,105 @@
+// Lettura OBD2 da un adattatore ELM327 Bluetooth LE. Solo lettura, tranne clear() che cancella gli errori motore.
+(() => {
+const U = x => `0000${x}-0000-1000-8000-00805f9b34fb`, SV = [U('fff0'), U('ffe0'), '49535343-fe7d-4ae5-8fa9-9fafd205e455', U('18f0'), 'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const w = (a, i = 0) => a[i] * 256 + a[i + 1];
+// PID standard: [byte attesi, conversione]
+const PID = { '04': ['load', 1, a => a[0] / 2.55], '05': ['co', 1, a => a[0] - 40], '0B': ['map', 1, a => a[0]], '0C': ['rpm', 2, a => w(a) / 4], '0D': ['vel', 1, a => a[0]], '0F': ['ia', 1, a => a[0] - 40], '10': ['maf', 2, a => w(a) / 100], '23': ['rail', 2, a => w(a) / 10], '24': ['lam', 2, a => w(a) / 32768], '2F': ['fuel', 1, a => a[0] / 2.55], '33': ['baro', 1, a => a[0]], '34': ['lam', 2, a => w(a) / 32768], '46': ['amb', 1, a => a[0] - 40], '49': ['ped', 1, a => a[0] / 2.55], '5C': ['oil', 1, a => a[0] - 40], '5E': ['lh', 2, a => w(a) / 20], '78': ['egt', 3, a => a[0] & 1 ? w(a, 1) / 10 - 40 : null] };
+class OBD {
+  constructor(ev) { this.ev = ev; this.log = []; this.v = {}; this.sup = new Set(); this.on = false; }
+  note(s) { this.log.push(new Date().toLocaleTimeString('it-IT') + ' ' + s); if (this.log.length > 400) this.log.splice(20, 1); }
+  async connect() {
+    this.note('Browser: ' + navigator.userAgent.slice(-70));
+    const d = this.dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SV });
+    this.note('Scelto: ' + (d.name || 'senza nome')); this.ev.state('Collegamento a ' + (d.name || 'adattatore'));
+    d.addEventListener('gattserverdisconnected', this.lost = () => { if (!this.closing) { this.on = false; this.note('Bluetooth scollegato'); this.fail?.(Error('scollegato')); this.ev.lost(); } });
+    const g = await d.gatt.connect(), list = []; 
+    for (const s of SV) { try { const v = await g.getPrimaryService(s), c = await v.getCharacteristics(); this.note('Servizio ' + s.slice(4, 8) + ': ' + c.map(x => x.uuid.slice(4, 8) + (x.properties.notify || x.properties.indicate ? 'N' : '') + (x.properties.write || x.properties.writeWithoutResponse ? 'W' : '')).join(' ')); 
+      for (const n of c.filter(x => x.properties.notify || x.properties.indicate)) for (const o of c.filter(x => x.properties.write || x.properties.writeWithoutResponse)) list.push([n, o, n === o ? 1 : 0]); } catch { } }
+    if (!list.length) throw Error('nessun canale');
+    list.sort((a, b) => a[2] - b[2]); let ok = false; this.rx = '';
+    for (const [n, o] of list) { try { const h = e => { this.rx += new TextDecoder().decode(e.target.value); this.pump(); }; n.addEventListener('characteristicvaluechanged', h); await n.startNotifications(); this.wc = o; await wait(200); const r = await this.cmd('ATI', 1800).catch(() => ''); if (/ELM|OBD|STN|V\d|\d\.\d/i.test(r)) { ok = true; this.note('Canale ' + n.uuid.slice(4, 8) + '/' + o.uuid.slice(4, 8)); break; } n.removeEventListener('characteristicvaluechanged', h); await n.stopNotifications().catch(() => { }); } catch (e) { this.note('Canale scartato: ' + e.message); } }
+    if (!ok) throw Error('non risponde');
+    this.ev.state('Preparo l\'adattatore'); await this.cmd('ATZ', 4000).catch(() => ''); await wait(400);
+    for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATAT1', 'ATSP6']) await this.cmd(c, 2000).catch(() => '');
+    this.ev.state('Cerco la centralina motore'); let r = await this.ask('0100', 6000);
+    if (!r) { await this.cmd('ATSP0'); r = await this.ask('0100', 15000); }
+    if (!r) throw Error('auto muta');
+    for (const b of ['00', '20', '40', '60']) { const a = b === '00' ? r : await this.ask('01' + b, 3000); if (!a) break; for (let i = 0; i < 32; i++) if (a[2 + (i >> 3)] >> (7 - i % 8) & 1) this.sup.add((parseInt(b, 16) + i + 1).toString(16).toUpperCase().padStart(2, '0')); if (!this.sup.has((parseInt(b, 16) + 32).toString(16).toUpperCase())) break; }
+    this.note('Dati supportati: ' + [...this.sup].join(' ')); this.on = true; this.loop();
+  }
+  pump() { const i = this.rx.indexOf('>'); if (i < 0) return; const s = this.rx.slice(0, i); this.rx = this.rx.slice(i + 1); const d = this.done; this.done = this.fail = null; d?.(s.replace(/\0/g, '').trim()); }
+  // Una richiesta alla volta: l'ELM327 non ne accetta due insieme
+  cmd(c, ms = 1500) { const p = (this.q || Promise.resolve()).catch(() => { }).then(() => new Promise(async (ok, no) => { this.rx = ''; const t = setTimeout(() => { this.done = this.fail = null; this.note(c + ' → nessuna risposta'); no(Error('timeout')); }, ms); this.done = s => { clearTimeout(t); if (!this.on || !/^01/.test(c) || !this.quiet) this.note(c + ' → ' + s.replace(/[\r\n]+/g, ' | ').slice(0, 160)); ok(s); }; this.fail = e => { clearTimeout(t); this.done = this.fail = null; no(e); };
+      try { const b = new TextEncoder().encode(c + '\r'), o = this.wc; for (let i = 0; i < b.length; i += 20) { const k = b.slice(i, i + 20); if (o.properties.writeWithoutResponse && o.writeValueWithoutResponse) await o.writeValueWithoutResponse(k); else if (o.writeValueWithResponse) await o.writeValueWithResponse(k); else await o.writeValue(k); } } catch (e) { this.fail?.(e); } })); this.q = p; return p; }
+  // Ricompone le risposte CAN (anche su più frame) e restituisce i byte della centralina motore
+  static parse(s) { const E = {}; for (const l of s.split(/[\r\n]+/)) { const h = l.replace(/\s/g, ''); if (!/^[0-9A-F]+$/i.test(h) || h.length < 7) continue; const n = /^18DA/i.test(h) ? 8 : 3, id = h.slice(0, n), b = h.slice(n).match(/../g)?.map(x => parseInt(x, 16)); if (!b) continue; const e = E[id] ||= { d: [], len: 0, m: [] }, t = b[0] >> 4; if (t === 0) e.m.push(b.slice(1, 1 + (b[0] & 15))); else if (t === 1) { e.len = (b[0] & 15) * 256 + b[1]; e.d = b.slice(2); } else if (t === 2 && e.len) { e.d.push(...b.slice(1)); if (e.d.length >= e.len) { e.m.push(e.d.slice(0, e.len)); e.len = 0; } } } const k = Object.keys(E); const id = k.find(x => /^7E8$|10$/i.test(x)) || k[0]; return id ? E[id].m : []; }
+  async ask(c, ms) { try { const m = OBD.parse(await this.cmd(c, ms)), want = parseInt(c.slice(0, 2), 16) + 64; return m.find(b => b[0] === want && (c.length < 4 || b[1] === parseInt(c.slice(2, 4), 16))) || null; } catch { return null; } }
+  async read(p) { const [k, n, f] = PID[p], a = await this.ask('01' + p); if (!a || a.length < 2 + n) return false; const x = f(a.slice(2)); if (x != null) { this.v[k] = x; this.at = performance.now(); } return true; }
+  async loop() {
+    const has = p => this.sup.has(p), fast = ['0B', '04'].filter(has), slow = ['05', '0F', '10', '23', '24', '34', '2F', '33', '46', '49', '5C', '5E', '78'].filter(has).filter((p, i, a) => p !== '34' || !a.includes('24')), bad = {}; let i = 0, miss = 0; this.note('Leggo: ' + ['0C', '0D', ...fast, ...slow].join(' '));
+    while (this.on) { let any = false; for (const p of ['0C', '0D', fast[i % (fast.length || 1)], slow[i % (slow.length || 1)]]) { if (!p || !this.on || bad[p] > 4) continue; if (await this.read(p)) { bad[p] = 0; any = true; this.ev.data(this.v); } else if (any) bad[p] = (bad[p] || 0) + 1; if (this.job) { const j = this.job; this.job = null; await j(); } }
+      if (i % 12 === 0) { const r = await this.cmd('ATRV').catch(() => ''), m = r.match(/(\d+\.\d+)/); if (m) { this.v.ba = +m[1]; this.ev.data(this.v); } }
+      this.quiet = i > 14; miss = any ? 0 : miss + 1; if (miss === 4) { this.v = { ba: this.v.ba }; this.quiet = false; this.ev.silent(); } if (!any) await wait(700); i++; } }
+  // Infila un lavoro tra una lettura e l'altra
+  run(f) { return new Promise((ok, no) => { if (!this.on) return no(Error('scollegato')); this.job = () => f().then(ok, no); }); }
+  codes() { return this.run(async () => { const D = {}; let answered = false; const get = async (m, tipo) => { const r = await this.cmd(m, 4000).catch(() => ''); for (const b of OBD.parse(r)) if (b[0] === parseInt(m, 16) + 64) { answered = true; for (let i = 2; i + 1 < b.length; i += 2) { if (!b[i] && !b[i + 1]) continue; const c = 'PCBU'[b[i] >> 6] + (b[i] >> 4 & 3) + (b[i] & 15).toString(16).toUpperCase() + b[i + 1].toString(16).toUpperCase().padStart(2, '0'); D[c] ||= tipo; } } if (/NO DATA/i.test(r)) answered ||= m === '03'; };
+      await get('03', 'Confermato'); await get('07', 'In attesa di conferma'); await get('0A', 'Permanente'); let fr = null; if (Object.keys(D).length) { const z = async (p, f) => { const a = await this.ask('02' + p + '00', 2500); return a && a.length > 3 ? f(a.slice(3)) : null; }; const c = await z('02', a => 'PCBU'[a[0] >> 6] + (a[0] >> 4 & 3) + (a[0] & 15).toString(16).toUpperCase() + a[1].toString(16).toUpperCase().padStart(2, '0')); if (c && c !== 'P0000') fr = { c, rpm: await z('0C', PID['0C'][2]), co: await z('05', PID['05'][2]), vel: await z('0D', PID['0D'][2]) }; }
+      const m = await this.ask('0101', 2500); let mon = null, mil = null; if (m) { const [a, b, c, d] = m.slice(2); mil = !!(a & 128); mon = []; const add = (n, s, i) => s && mon.push([n, !i]); add('Alimentazione', b & 2, b & 32); add('Componenti', b & 4, b & 64); if (b & 8) { add('Catalizzatore', c & 1, d & 1); add('Ossidi di azoto', c & 2, d & 2); add('Turbo', c & 8, d & 8); add('Sensori di scarico', c & 32, d & 32); add('Filtro DPF', c & 64, d & 64); add('EGR', c & 128, d & 128); } }
+      return { ok: answered, list: Object.entries(D), fr, mon, mil }; }); }
+  clear() { return this.run(async () => { const r = await this.cmd('04', 6000).catch(() => ''); return OBD.parse(r).some(b => b[0] === 0x44); }); }
+  close() { this.closing = true; this.on = false; try { this.dev?.gatt.disconnect(); } catch { } }
+}
+window.OBD = OBD;
+window.DTC = Object.fromEntries(`P0016|Fase albero a camme e albero motore non allineata
+P0045|Comando del turbo, circuito
+P0087|Pressione del gasolio troppo bassa
+P0088|Pressione del gasolio troppo alta
+P0093|Grossa perdita nel circuito gasolio
+P0100|Misuratore massa aria, circuito
+P0101|Misuratore massa aria, valore non plausibile
+P0102|Misuratore massa aria, segnale basso
+P0103|Misuratore massa aria, segnale alto
+P0106|Sensore pressione di aspirazione, valore non plausibile
+P0112|Sensore temperatura aria, segnale basso
+P0113|Sensore temperatura aria, segnale alto
+P0116|Sensore temperatura liquido, valore non plausibile
+P0117|Sensore temperatura liquido, segnale basso
+P0118|Sensore temperatura liquido, segnale alto
+P0128|Il motore resta sotto temperatura: spesso è il termostato
+P0191|Sensore pressione gasolio, valore non plausibile
+P0201|Iniettore 1, circuito
+P0202|Iniettore 2, circuito
+P0203|Iniettore 3, circuito
+P0204|Iniettore 4, circuito
+P0234|Pressione turbo troppo alta
+P0299|Pressione turbo troppo bassa
+P0300|Accensione irregolare su più cilindri
+P0335|Sensore giri motore, circuito
+P0340|Sensore albero a camme, circuito
+P0380|Circuito candelette
+P0381|Spia candelette, circuito
+P0400|Ricircolo gas (EGR), malfunzionamento
+P0401|Ricircolo gas (EGR) insufficiente
+P0402|Ricircolo gas (EGR) eccessivo
+P0403|Valvola EGR, circuito
+P0420|Efficienza del catalizzatore bassa
+P0470|Sensore pressione gas di scarico
+P0471|Sensore pressione gas di scarico, valore non plausibile
+P0480|Ventola del radiatore, circuito
+P0544|Sensore temperatura gas di scarico
+P0562|Tensione della batteria bassa
+P0563|Tensione della batteria alta
+P0670|Centralina candelette, circuito
+P0671|Candeletta cilindro 1
+P0672|Candeletta cilindro 2
+P0673|Candeletta cilindro 3
+P0674|Candeletta cilindro 4
+P2002|Efficienza del filtro DPF bassa
+P2015|Farfalle collettore di aspirazione, posizione non plausibile
+P2263|Prestazioni del sistema turbo
+P2452|Sensore pressione differenziale DPF, circuito
+P2453|Sensore pressione differenziale DPF, valore non plausibile
+P2458|Durata rigenerazione DPF
+P2463|Filtro DPF: troppa fuliggine accumulata`.split('\n').map(l => l.split('|')));
+})();

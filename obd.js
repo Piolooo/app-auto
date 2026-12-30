@@ -52,6 +52,11 @@ class OBD {
 }
 window.OBD = OBD;
 window.DTC = Object.fromEntries(`P0016|Fase albero a camme e albero motore non allineata
+P0030|Riscaldatore della sonda lambda prima del catalizzatore, circuito
+P0031|Riscaldatore della sonda lambda prima del catalizzatore, segnale basso
+P0032|Riscaldatore della sonda lambda prima del catalizzatore, segnale alto
+P0036|Riscaldatore della sonda lambda dopo il catalizzatore, circuito
+P0053|Riscaldatore della sonda lambda, resistenza fuori valore
 P0045|Comando del turbo, circuito
 P0087|Pressione del gasolio troppo bassa
 P0088|Pressione del gasolio troppo alta
@@ -67,6 +72,12 @@ P0116|Sensore temperatura liquido, valore non plausibile
 P0117|Sensore temperatura liquido, segnale basso
 P0118|Sensore temperatura liquido, segnale alto
 P0128|Il motore resta sotto temperatura: spesso è il termostato
+P0130|Sonda lambda prima del catalizzatore, circuito
+P0131|Sonda lambda prima del catalizzatore, segnale basso
+P0132|Sonda lambda prima del catalizzatore, segnale alto
+P0133|Sonda lambda prima del catalizzatore, risposta lenta
+P0134|Sonda lambda prima del catalizzatore, nessuna attività
+P0135|Riscaldatore della sonda lambda prima del catalizzatore, malfunzionamento
 P0191|Sensore pressione gasolio, valore non plausibile
 P0201|Iniettore 1, circuito
 P0202|Iniettore 2, circuito

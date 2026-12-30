@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La mia 114d</title>
-<meta name="claude:search" content="Prototipo interattivo in italiano di un'app per telefono che legge i dati di un'auto diesel da un adattatore OBD2 Bluetooth. Mostra l'auto vista dall'alto con le parti colorate in base alla temperatura, un contagiri, tutti i sensori con grafico, errori motore, viaggi, prova 0-100, luci LED interne da colorare e collegare via Bluetooth, abitacolo 3D interattivo, foto della propria auto con spie trascinabili, avvisi e colori. Legge i dati veri via Bluetooth oppure dati simulati. Cruscotto OBD, computer di bordo, car dashboard.">
+<meta name="claude:search" content="App per telefono, in italiano, che legge i dati di un'auto diesel da un lettore OBD2 Bluetooth, oppure usa dati simulati. Mostra l'auto dall'alto con le parti colorate secondo la temperatura, contagiri, sensori con grafico, controlli automatici sulla salute del motore, errori spiegati, scheda per il meccanico, viaggi e prova 0-100. Comanda le luci LED interne via Bluetooth, con abitacolo 3D. Cruscotto OBD, computer di bordo, car dashboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#12302f;--deep:#0b2221;--up:#1c4342;--line:#31605d;--ink:#f3f7f2;--mut:#a9c6c1;--acc:#ff8a70;--cold:#7cc4ee;--ok:#a5e8c8;--hot:#ff5b45;--paint:#e9ece8}
@@ -81,6 +81,7 @@ section[hidden],[hidden]{display:none!important}
 </style>
 <div id="ph" hidden><img id="pi" alt="La tua auto"><div class="gl" id="pgl"></div></div><div id="pc" hidden></div>
 <div id="tiles"></div>
+<button id="sal" style="width:100%;margin-top:12px;text-align:left"></button>
 </section>
 
 <style>
@@ -117,12 +118,23 @@ section[hidden],[hidden]{display:none!important}
 .ck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.ck div{border-bottom:1px solid var(--line);padding:9px 0;display:flex;justify-content:space-between;gap:8px}
 </style>
 <section id="s-errori" hidden>
-<h1 id="eh"></h1><p class="m" id="ep"></p><div id="el" style="margin-top:14px"></div>
+<style>
+#sk>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:2px 12px;border-bottom:1px solid var(--line);padding:11px 0}#sk i{width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--line)}#sk .ok i{background:var(--ok)}#sk .warn i{background:#ffd23c}#sk .bad i{background:var(--hot)}#sk .info i{background:var(--cold)}#sk span{color:var(--mut);font-size:14px;white-space:nowrap}#sk small{grid-column:2}
+#mt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);margin:10px -16px 0;padding:14px 16px;font:14px/1.5 ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text}
+</style>
+<h1 id="sh">Salute dell'auto</h1><p class="m" id="sv"></p><div id="sk"></div>
+<h2 id="eh"></h2><p class="m" id="ep"></p><div id="el" style="margin-top:14px"></div>
 <div class="row" style="margin-top:14px;justify-content:flex-start"><button class="go" id="rd">Leggi di nuovo</button><button id="cl">Cancella errori</button></div>
 <div id="cf" hidden><b>Cancellare gli errori?</b><p>La spia si spegne, ma il guasto resta: se c'è ancora, l'errore torna. Si azzerano anche i controlli sulle emissioni. Fallo a motore spento e quadro acceso.</p><div class="row"><button class="go" id="cy">Cancella</button><button id="cx">Annulla</button></div></div>
 <h2>Controlli sulle emissioni</h2><div class="ck" id="ck"></div>
 <p class="m">Se qualcuno non è completo, conviene guidare ancora un po' prima della revisione.</p>
 <p class="m">Qui compaiono gli errori motore standard. Airbag, ABS e altre centraline richiedono i comandi BMW.</p>
+<h2>Caccia al rumore</h2>
+<p class="m">L'app non sente i rumori, ma registra in che condizioni compaiono: temperatura, giri, da fermo o in marcia. Parti a motore freddo e segnala quando lo senti.</p>
+<div id="rn"></div>
+<h2>Scheda per il meccanico</h2>
+<p class="m">Riassume errori, controlli, rumore e valori del momento in un testo da mostrare o inviare.</p>
+<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="go" id="mk">Crea la scheda</button><button id="mc" hidden>Copia</button><button id="ms" hidden>Condividi</button></div><p class="m" id="mm" role="status"></p><pre id="mt" hidden></pre>
 </section>
 
 <style>
@@ -258,7 +270,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=10"></script>
+<script src="obd.js?v=11"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -266,18 +278,18 @@ const KEY='app114d';let P={paint:'#e9ece8',acc:'#ff8a70',tiles:['vel','rpm','con
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lim:{...P.lim,...s.lim},led:{...P.led,...s.led}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
 const A='Quasi certo: dato OBD2 standard',B='Da verificare sulla tua auto',C='Calcolato dall\'app';
-const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C],oil:['Temperatura olio','°C',0,A],egt:['Gas di scarico','°C',0,A],ped:['Pedale acceleratore','%',0,A]};
-const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0,oil:null,egt:null,ped:null},H={};for(const k in D)H[k]=[];
+const D={rpm:['Giri motore','giri/min',0,A],vel:['Velocità','km/h',0,A],co:['Temperatura liquido','°C',0,A],load:['Carico motore','%',0,A],ia:['Aria aspirata','°C',0,A],ba:['Tensione batteria','V',1,'Misurata dall\'adattatore'],tu:['Pressione turbo','bar',2,C+' dalla pressione di aspirazione'],maf:['Portata d\'aria','g/s',1,B],rail:['Pressione gasolio','bar',0,B],amb:['Temperatura esterna','°C',0,B],fuel:['Livello gasolio','%',0,B],cons:['Consumo istantaneo','l/100 km',1,C+', stima'],lh:['Consumo orario','l/h',1,C+', stima'],gear:['Marcia','',0,C],oil:['Temperatura olio','°C',0,A],egt:['Gas di scarico','°C',0,A],ped:['Pedale acceleratore','%',0,A],tq:['Coppia erogata','%',0,A],egr:['EGR comandato','%',0,A],thr:['Farfalla di aspirazione','%',0,A],dpfT:['Temperatura DPF','°C',0,A]};
+const S={rpm:850,vel:0,co:88,load:20,ia:24,ba:14.2,tu:0,maf:9,rail:300,amb:8,fuel:62,cons:0,lh:.6,gear:0,oil:null,egt:null,ped:null,tq:null,egr:null,thr:null,dpfT:null},H={};for(const k in D)H[k]=[];
 const K=[8,15,24,34,45,55];let live=false,obd=null,sc='citta',t=0,sel='co',tab='auto',errs;
 const E=[['P0380','Circuito candelette','Una candeletta o la loro centralina non risponde bene. A freddo l\'avviamento può essere più lento.','780 giri, liquido 6 °C, auto ferma'],['P0401','Ricircolo gas (EGR) insufficiente','Passa meno gas di scarico del previsto, spesso per sporco nella valvola EGR.','1.950 giri, liquido 87 °C, 64 km/h']];errs=[...E];
 const show=k=>S[k]==null?'–':k==='gear'?(S.gear||'N'):k==='cons'&&S.vel<5?'–':f(S[k],D[k][2]);
 const mix=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-p)+parseInt(b.substr(i,2),16)*p).toString(16).padStart(2,'0')).join('');
 const heat=(x,c,o,h)=>x<o?mix('#7cc4ee','#a5e8c8',cl((x-c)/(o-c),0,1)):mix('#a5e8c8','#ff5b45',cl((x-o-(h-o)*.4)/((h-o)*.6),0,1));
-function start(s){live=false;S.oil=S.egt=S.ped=null;S.ia??=24;S.amb=8;S.fuel=62;S.rpm??=850;S.vel??=0;sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
+function start(s){live=false;S.oil=S.egt=S.ped=S.tq=S.egr=S.thr=S.dpfT=null;S.ia??=24;S.amb=8;S.fuel=62;S.rpm??=850;S.vel??=0;sc=s;t=0;S.co=s==='freddo'?4:s==='caldo'?93:88;S.vel=s==='auto'?120:0;for(const k in H)H[k]=[];for(let i=0;i<60;i++)step(.25);if(s==='freddo')S.co=12;draw()}
 const kosc=[8,15,24,34,45,55];try{const a=JSON.parse(localStorage.getItem(KEY+'-marce'));if(a?.length===6)a.forEach((x,i)=>K[i]=x)}catch{}
 let trip=null,trips=[],race=null;try{trips=JSON.parse(localStorage.getItem(KEY+'-viaggi'))||[]}catch{}
 const stripS=()=>{for(const k in D){S[k]=null;H[k]=[]}};
-function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','ia','ba','maf','rail','amb','fuel','oil','egt','ped'])S[k]=g(k);
+function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','ia','ba','maf','rail','amb','fuel','oil','egt','ped','tq','egr','thr','dpfT'])S[k]=g(k);
  S.tu=v.map==null?null:Math.max(0,(v.map-(v.baro??101))/100);
  S.lh=v.rpm==null?null:v.rpm<300?0:v.lh??(v.maf&&v.lam>.5&&v.lam<1.99?v.maf*3600/(14.5*v.lam*835):v.load==null?null:v.load/100*235*v.rpm/9549*.257);
  S.cons=S.lh==null||v.vel==null?null:v.vel>5?cl(S.lh/v.vel*100,0,30):0;
@@ -286,7 +298,7 @@ function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','
 let tl0=0,ts=0;function corsa(){const n=performance.now(),d=tl0?Math.min(2,(n-tl0)/1000):0;tl0=n;if(!live||!obd?.on||S.vel==null||performance.now()-obd.at>3000)return;
  if(!trip){if(S.vel<3)return;trip={id:Date.now(),km:0,l:0,s:0}}trip.km+=S.vel*d/3600;trip.l+=(S.lh||0)*d/3600;trip.s+=d;
  if(n-ts>10000&&trip.km>.1){ts=n;const i=trips.findIndex(x=>x.id===trip.id);i<0?trips.unshift({...trip}):trips[i]={...trip};trips=trips.slice(0,60);try{localStorage.setItem(KEY+'-viaggi',JSON.stringify(trips));localStorage.setItem(KEY+'-marce',JSON.stringify(K))}catch{}if(tab==='viaggi')viaggi()}}
-function step(d){if(live){corsa();for(const k in D)if(S[k]!=null){H[k].push(S[k]);if(H[k].length>240)H[k].shift()}return}t+=d;
+function step(d){sorv();if(live){corsa();for(const k in D)if(S[k]!=null){H[k].push(S[k]);if(H[k].length>240)H[k].shift()}return}t+=d;
  const w=t%46,city=w<6?0:w<18?(w-6)*4.2:w<30?50+4*Math.sin(w):w<38?50-(w-30)*6.2:0;
  const tg=sc==='auto'?126+7*Math.sin(t/7):sc==='caldo'?88+6*Math.sin(t/6):city,dv=cl(tg-S.vel,-9*d,5*d);S.vel=Math.max(0,S.vel+dv);
  const v=S.vel,ac=dv/d;let g=0;if(v>3){g=1;while(g<6&&v/K[g-1]*1000>(sc==='auto'?2600:2150))g++}
@@ -311,7 +323,7 @@ $('fi').onchange=e=>{const x=e.target.files[0];e.target.value='';if(!x)return;co
  im.onerror=()=>{URL.revokeObjectURL(u);$('fm').textContent='Non riesco ad aprire questa foto. Prova con un JPG o uno screenshot.'};im.src=u};
 function auto(){
  const c=S.co,L=P.lim.co,q=c==null?['In attesa dei dati',obd?.on?'Accendi il quadro o il motore.':'Collega il Veepeak con il quadro acceso.']:live&&S.rpm<300?['Motore spento','Liquido a '+f(c)+' °C.']:c>=L?['Motore troppo caldo','Fermati appena puoi in sicurezza e spegni il motore.']:c<60?['Motore freddo','Resta sotto '+f(P.lim.rf)+' giri finché non si scalda.']:c<80?['Si sta scaldando','Ancora qualche minuto prima di tirare le marce.']:['Motore pronto','Liquido in temperatura. L\'olio si scalda un po\' dopo.'];
- $('st').textContent=q[0];$('stp').textContent=q[1];
+ $('sal').textContent='Salute: '+sunto()+' ›';$('st').textContent=q[0];$('stp').textContent=q[1];
  const e=heat(c,5,80,L),i=heat(S.ia,0,25,70),u=mix('#7cc4ee','#ff8a70',cl(S.tu/1.4,0,1));
  $('p-en').setAttribute('fill',e);$('gw0').setAttribute('stop-color',e);$('gw1').setAttribute('stop-color',e);$('p-ic').setAttribute('fill',i);$('p-tu').setAttribute('stroke',u);$('p-tc').setAttribute('fill',u);$('p-ba').setAttribute('fill',S.ba!=null&&S.ba<P.lim.ba?'#ff5b45':'#a5e8c8');
  const ld=led();$('ag').setAttribute('stroke',ld.f);$('ag').style.opacity=ld.o;
@@ -396,7 +408,7 @@ function guida(){let s=`<path d="${arc(0,5500,158)}" fill="none" stroke="var(--d
  $('bars').innerHTML=[['tu',1.5],['load',100],['cons',12]].map(([k,m])=>`<div class="bar"><div class="row"><span>${D[k][0]}</span><b>${show(k)} ${D[k][1]}</b></div><div class="t"><i style="width:${cl(S[k]/m*100,0,100)}%"></i></div></div>`).join('')}
 $('dl').innerHTML=Object.keys(D).map(k=>`<button data-k="${k}"><span>${D[k][0]}</span><b id="d-${k}"></b><small>${D[k][3]}</small></button>`).join('');
 $('dl').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;draw();scrollTo({top:0})}};
-function dati(){for(const k in D){const b=$('d-'+k),no=S[k]==null;b.textContent=show(k)+' '+D[k][1];b.parentNode.hidden=no;b.nextElementSibling.textContent=!live?D[k][3]:/^Calc/.test(D[k][3])?D[k][3]:k==='ba'?'Misurata dall\'adattatore':'Letto dall\'auto'}if(S[sel]==null)sel=Object.keys(D).find(k=>S[k]!=null)||'co';for(const b of $('dl').children)b.setAttribute('aria-pressed',b.dataset.k===sel);
+function dati(){for(const k in D){const b=$('d-'+k),no=S[k]==null;b.textContent=show(k)+' '+D[k][1];b.parentNode.hidden=no;b.nextElementSibling.textContent=!live?D[k][3]:/^Calc/.test(D[k][3])?D[k][3]:k==='ba'?'Misurata dall\'adattatore':k==='dpfT'?'Letto dall\'auto, da verificare':'Letto dall\'auto'}if(S[sel]==null)sel=Object.keys(D).find(k=>S[k]!=null)||'co';for(const b of $('dl').children)b.setAttribute('aria-pressed',b.dataset.k===sel);
  const h=H[sel].length?H[sel]:[0],lo=Math.min(...h),hi=Math.max(...h),n=D[sel][2];$('cn').textContent=D[sel][0];$('cv').textContent=show(sel);$('cm').textContent=`${D[sel][1]?D[sel][1]+', ':''}minimo ${f(lo,n)}, massimo ${f(hi,n)}`;
  const s=$('ch'),w=s.clientWidth||360,pad=Math.max((hi-lo)*.15,.5),y=v=>170-(v-lo+pad)/(hi-lo+2*pad)*150,x=i=>i/(Math.max(h.length,2)-1)*w,l=h.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L');
  s.setAttribute('viewBox',`0 0 ${w} 190`);s.innerHTML=`<path d="M0 190L${l}L${w} 190Z" fill="var(--acc)" opacity=".22"/><path d="M${l}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`}
@@ -426,13 +438,72 @@ $('ts').onchange=e=>{P.tiles[+e.target.id[2]]=e.target.value;save()};
 const L=[['co','Il liquido supera',95,115,1,'°C',0],['ba','La batteria scende sotto',11.5,13,.1,'V',1],['rf','A motore freddo supero',1800,3500,100,'giri',0]];
 $('sls').innerHTML=L.map(l=>`<div class="sl"><label class="row" for="lm-${l[0]}"><span>${l[1]}</span><b id="lv-${l[0]}">${f(P.lim[l[0]],l[6])} ${l[5]}</b></label><input id="lm-${l[0]}" type="range" min="${l[2]}" max="${l[3]}" step="${l[4]}" value="${P.lim[l[0]]}"></div>`).join('');
 $('sls').oninput=e=>{const k=e.target.id.slice(3),l=L.find(x=>x[0]===k);P.lim[k]=+e.target.value;$('lv-'+k).textContent=f(P.lim[k],l[6])+' '+l[5];save()};
-function draw(){const a=S.co!=null&&S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati appena puoi`:S.ba!=null&&S.ba<P.lim.ba&&!(live&&S.ba<6)?`Batteria a ${show('ba')} V`:S.co!=null&&S.co<60&&S.rpm>P.lim.rf?'Motore freddo: abbassa i giri':'';$('al').hidden=!a;if($('al').textContent!==a)$('al').textContent=a;({auto,guida,dati,luci})[tab]?.()}
-const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Errori','M12 4l9 16H3zM12 10v4M12 17v.1'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
+function draw(){const a=S.co!=null&&S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati appena puoi`:S.ba!=null&&S.ba<P.lim.ba&&!(live&&S.ba<6)?`Batteria a ${show('ba')} V`:S.co!=null&&S.co<60&&S.rpm>P.lim.rf?'Motore freddo: abbassa i giri':'';$('al').hidden=!a;if($('al').textContent!==a)$('al').textContent=a;({auto,guida,dati,luci,errori:polso})[tab]?.()}
+const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Salute','M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
 $('nv').innerHTML=N.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
 const all=[...N.map(n=>n[0]),'altro'];
-function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena()}
+function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena();if(tab==='errori'){salute();rumore()}}
 $('nv').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);location.hash=b.dataset.t}};$('gear').onclick=()=>{go('altro');location.hash='altro'};
 addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x!==tab)go(x)});
+const Z={run:0,co0:null,coMax:null,vr:null,vmax:null,vS:0,idC:[],idW:[],bMax:0,bS:0,maf:null,rail:null,eS:0,eN:0};let zt=0,rec=null,rum=null,pn0=0;try{rum=JSON.parse(localStorage.getItem(KEY+'-rumore'))}catch{}
+P.rq||={};
+function sorv(){const n=performance.now(),d=zt?Math.min(2,(n-zt)/1000):0;zt=n;
+ if(rec){rec.s.push([n,S.rpm,S.vel,S.co,S.load,S.tu,rec.m?1:0]);if(rec.s.length>12000)fineRec()}
+ if(!live||!obd?.on||n-obd.at>3000||S.rpm==null)return;const on=S.rpm>400;
+ if(S.co!=null){Z.co0??=S.co;Z.coMax=Math.max(Z.coMax??-99,S.co)}
+ if(S.ba>6){if(S.rpm<50)Z.vr=Math.min(Z.vr??99,S.ba);else if(on){Z.vmax=Math.max(Z.vmax??0,S.ba);Z.vS+=d}}
+ if(!on)return;Z.run+=d;
+ if(S.vel===0&&S.rpm>600&&S.rpm<1150&&S.co!=null){const a=S.co<50?Z.idC:S.co>75?Z.idW:null;if(a){a.push(S.rpm);if(a.length>240)a.shift()}
+  if(S.co>75){if(S.maf!=null)Z.maf=Z.maf==null?S.maf:Z.maf*.97+S.maf*.03;if(S.rail!=null)Z.rail=Z.rail==null?S.rail:Z.rail*.97+S.rail*.03}}
+ if(S.load>80&&S.rpm>1700&&S.rpm<3300&&S.tu!=null){Z.bS+=d;Z.bMax=Math.max(Z.bMax,S.tu)}
+ const e=obd.v.egrErr;if(e!=null&&S.co>70){Z.eN+=d;if(Math.abs(e)>20)Z.eS+=d}}
+const SL={ok:'Regolare',warn:'Da guardare',bad:'Problema',na:'Non ancora valutato',info:'Nota'};
+const sd=a=>{const b=a.slice(-60);if(b.length<40)return null;const m=b.reduce((x,y)=>x+y)/b.length;return Math.sqrt(b.reduce((x,y)=>x+(y-m)**2,0)/b.length)};
+function controlli(){if(!live)return[['Dati simulati','na','Collega il Veepeak: i controlli si fanno solo sui dati veri.']];
+ const R=[],v=obd?.v||{},add=(...a)=>R.push(a);
+ add('Errori in memoria',!letti?'na':errs.length?'warn':'ok',!letti?'Non ancora letti.':errs.length?errs.map(e=>e[0]).join(', ')+'. I dettagli sono più sotto.':'Nessun errore nel motore.');
+ if(v.milKm>0)add('Spia motore','warn','Accesa da '+f(v.milKm)+' km.');
+ add('Batteria a motore spento',Z.vr==null?'na':Z.vr<11.8?'bad':Z.vr<12.2?'warn':'ok',Z.vr==null?'Si misura a quadro acceso e motore spento.':f(Z.vr,1)+' V. '+(Z.vr<11.8?'Molto bassa: può faticare ad avviare.':Z.vr<12.2?'Un po\' bassa. Capita dopo tragitti brevi o soste lunghe.':'Carica buona.'));
+ add('Ricarica a motore acceso',Z.vS<45?'na':Z.vmax>15.2?'bad':Z.vmax<13.2?'warn':'ok',Z.vS<45?'Serve circa un minuto di motore acceso.':'Massimo '+f(Z.vmax,1)+' V. '+(Z.vmax>15.2?'Troppo alta: regolatore dell\'alternatore da controllare.':Z.vmax<13.2?'Bassa: alternatore o cinghia da controllare.':'L\'alternatore carica.'));
+ const c=Z.coMax;add('Raffreddamento',c==null?'na':c>=112?'bad':c>=106?'warn':c>=78?'ok':Z.run>900?'warn':'na',c==null?'In attesa della temperatura.':c>=106?'Arrivato a '+f(c)+' °C: troppo. Livello del liquido, ventola e termostato da controllare.':c>=78?'A regime, massimo '+f(c)+' °C.':Z.run>900?'Dopo '+dur(Z.run)+' di motore acceso è ancora a '+f(c)+' °C: il termostato potrebbe restare aperto.':'Si sta scaldando: '+f(c)+' °C.');
+ for(const[n,a,x]of[['Minimo a freddo',Z.idC,'sotto i 50 °C'],['Minimo a caldo',Z.idW,'sopra i 75 °C']]){const q=sd(a);add(n,q==null?'na':q>70?'bad':q>35?'warn':'ok',q==null?'Servono 15 secondi fermo al minimo, '+x+'.':'Oscilla di ±'+f(q)+' giri. '+(q>35?'Irregolare: iniettori, candelette o aria nel gasolio da controllare.':'Stabile.'))}
+ add('Turbo',Z.bS<4?'na':Z.bMax>2?'bad':Z.bMax<.45?'warn':'ok',Z.bS<4?'Si valuta alla prima accelerata decisa, quando la strada lo permette.':'Massimo '+f(Z.bMax,2)+' bar in accelerazione. '+(Z.bMax>2?'Troppo alto: attuatore o sensore da controllare.':Z.bMax<.45?'Basso: manicotti, attuatore o perdite da controllare.':'Spinge.'));
+ if(Z.rail!=null||S.rail!=null)add('Pressione gasolio al minimo',Z.rail==null?'na':Z.rail<180||Z.rail>480?'warn':'ok',Z.rail==null?'Si valuta al minimo, a motore caldo.':f(Z.rail)+' bar. '+(Z.rail<180||Z.rail>480?'Fuori dal solito per un diesel al minimo: da far verificare.':'Nella norma.'));
+ if(Z.maf!=null||S.maf!=null)add('Aria aspirata al minimo',Z.maf==null?'na':Z.maf<2.5||Z.maf>18?'warn':'ok',Z.maf==null?'Si valuta al minimo, a motore caldo.':f(Z.maf,1)+' g/s. '+(Z.maf<2.5||Z.maf>18?'Valore insolito: debimetro o valvola EGR da controllare.':'Plausibile.'));
+ if(v.egrErr!=null)add('Valvola EGR',Z.eN<60?'na':Z.eS/Z.eN>.3?'warn':'ok',Z.eN<60?'Serve un minuto a motore caldo.':Z.eS/Z.eN>.3?'Spesso lontana dalla posizione richiesta: può essere sporca.':'Segue i comandi.');
+ if(mon){const w=mon.filter(x=>!x[1]).length;add('Pronta per la revisione',w?'info':'ok',w?(w===1?'Un controllo':w+' controlli')+' sulle emissioni ancora in corso. È normale dopo aver cancellato gli errori.':'Tutti i controlli sulle emissioni sono completi.')}
+ return R}
+function sunto(R=controlli()){if(!live)return'collega il Veepeak per i controlli';const n=R.filter(x=>x[1]==='bad'||x[1]==='warn').length;return n?(n===1?'una cosa da guardare':n+' cose da guardare'):R.filter(x=>x[1]==='na').length>R.length/2?'controlli in corso':'tutto regolare'}
+function salute(){const R=controlli(),t=sunto(R);$('sh').textContent=live?t[0].toUpperCase()+t.slice(1):'Salute dell\'auto';$('sv').textContent=!live?'':R.some(x=>x[1]==='na')?'Alcuni controlli si completano mentre usi l\'auto.':'Controlli completati in questa sessione.';
+ $('sk').innerHTML=R.map(x=>`<div class="${x[1]}"><i></i><div><b>${esc(x[0])}</b> <span>${SL[x[1]]}</span></div><small>${esc(x[2])}</small></div>`).join('')}
+const RQ={tipo:['Che rumore è',['Sferragliamento metallico','Ticchettio','Battito sordo','Fischio o stridio','Altro']],dove:['Da dove viene',['Davanti al motore','Dietro, verso l\'abitacolo','Da sotto','Non capisco']],friz:['Se premi la frizione da fermo',['Cambia o sparisce','Resta uguale','Non ho provato']],dura:['Quanto dura',['Pochi secondi','Finché è freddo','Anche a caldo']]};
+function consigli(){const q=P.rq,o=[];if(q.tipo===0)o.push('Catena di distribuzione e tendicatena: lo sferragliamento a freddo è il loro sintomo tipico. Da far ascoltare presto.');if(q.tipo===1)o.push('Iniettori e punterie idrauliche. Un ticchettio leggero a freddo su un diesel può anche essere normale.');if(q.tipo===2)o.push('Combustione a freddo: candelette e iniettori.');if(q.tipo===3)o.push('Cinghia dei servizi, tendicinghia e pulegge.');if(q.friz===0)o.push('Volano bimassa o cuscinetto reggispinta, perché cambia premendo la frizione.');if(q.dove===2)o.push('Scarico: staffe, tubo flessibile e paracalore.');if(live&&errs.some(e=>/^P0(38|67)/.test(e[0])))o.push('Ci sono errori alle candelette: possono spiegare un avviamento ruvido a freddo.');return o}
+function fineRec(){const s=rec.s;rec=null;const m=s.filter(x=>x[6]),num=(a,i)=>a.map(x=>x[i]).filter(x=>x!=null),rg=a=>a.length?[Math.min(...a),Math.max(...a)]:null;let ms=0;for(let i=1;i<s.length;i++)if(s[i][6])ms+=Math.min(1000,s[i][0]-s[i-1][0]);
+ rum={at:Date.now(),sim:!live,tot:s.length>1?(s.at(-1)[0]-s[0][0])/1000:0,noise:ms/1000,co:rg(num(m,3)),rpm:rg(num(m,1)),fermo:m.length?m.filter(x=>x[2]===0).length/m.length:null,coAll:rg(num(s,3))};try{localStorage.setItem(KEY+'-rumore',JSON.stringify(rum))}catch{}rumore()}
+const sec=x=>x<90?Math.round(x)+' secondi':dur(x);
+function rumTxt(){const r=rum;if(!r)return'';let t='Registrati '+sec(r.tot)+(r.sim?' di dati simulati':'')+'. ';if(!r.noise)return t+'Non hai segnalato il rumore.';
+ t+='Rumore segnalato per '+sec(r.noise);if(r.co)t+=', con liquido tra '+f(r.co[0])+' e '+f(r.co[1])+' °C';if(r.rpm)t+=', tra '+f(r.rpm[0])+' e '+f(r.rpm[1])+' giri';if(r.fermo!=null)t+=r.fermo>.8?', quasi sempre da fermo':r.fermo<.2?', quasi sempre in movimento':', sia da fermo sia in movimento';t+='.';
+ if(r.co&&r.coAll&&r.coAll[1]>r.co[1]+8)t+=' Sopra i '+f(r.co[1])+' °C non l\'hai più segnalato, anche se il motore è arrivato a '+f(r.coAll[1])+' °C.';return t}
+function rumT(){if(rec&&$('rt')){const s=Math.floor((performance.now()-rec.t0)/1000);$('rt').textContent='Registro da '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+function rumore(){const q=P.rq,c=consigli(),chips=Object.entries(RQ).map(([k,[n,o]])=>`<p style="margin:14px 0 6px">${n}</p><div class="sg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${o.map((x,i)=>`<button data-q="${k}" data-i="${i}" aria-pressed="${q[k]===i}">${x}</button>`).join('')}</div>`).join('');
+ $('rn').innerHTML=rec?`<div class="row"><b id="rt"></b><button id="rf">Fine</button></div><button id="rm" aria-pressed="${!!rec.m}" style="width:100%;min-height:96px;font-size:22px;font-weight:600;margin-top:12px;color:#2a0500;background:var(--${rec.m?'hot':'acc'})">${rec.m?'Non lo sento più':'Lo sento adesso'}</button><p class="m">Premilo solo da fermo, oppure fallo fare a chi ti siede accanto.</p>`
+ :`${rum?`<p>${esc(rumTxt())}</p>`:''}<button class="go" id="ri">${rum?'Nuova registrazione':'Inizia a registrare'}</button>${chips}${c.length?`<p style="margin:14px 0 4px"><b>Da far controllare</b></p><ul style="margin:0;padding-left:20px">${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;rumT()}
+$('rn').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ri')rec={t0:performance.now(),s:[],m:0};else if(b.id==='rf')return fineRec();else if(b.id==='rm')rec.m=!rec.m;else if(b.dataset.q){const k=b.dataset.q,i=+b.dataset.i;if(P.rq[k]===i)delete P.rq[k];else P.rq[k]=i;save()}rumore()};
+function scheda(){const R=controlli(),v=obd?.v||{},L=['SCHEDA PER IL MECCANICO','BMW 114d F21, diesel, cambio manuale','Data: '+new Date().toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})];
+ if(live&&obd?.vin)L.push('Telaio: '+obd.vin);L.push(live?'Dati OBD2 standard della centralina motore, letti con Veepeak OBDCheck BLE+.':'ATTENZIONE: dati simulati, non letti dall\'auto.','');
+ L.push('ERRORI');if(!letti&&live)L.push('Non letti.');else if(!errs.length)L.push('Nessun errore nel motore.');else for(const e of errs)L.push('- '+e[0]+' '+e[1]+'. '+e[2].replace('Incollalo in chat e ti dico cosa vuol dire. ','')+(e[3]?' Quando: '+e[3]+'.':''));
+ const st=[v.milKm!=null&&'km con spia accesa: '+f(v.milKm),v.clrKm!=null&&'km dall\'ultima cancellazione errori: '+f(v.clrKm),v.warm!=null&&'cicli di riscaldamento da allora: '+f(v.warm)].filter(Boolean);if(live&&st.length)L.push(st.join('; ')+'.');
+ L.push('','CONTROLLI AUTOMATICI');for(const x of R)L.push('- ['+SL[x[1]]+'] '+x[0]+': '+x[2]);
+ const q=P.rq,a=Object.entries(RQ).filter(([k])=>q[k]!=null).map(([k,[n,o]])=>n+': '+o[q[k]].toLowerCase());
+ if(rum||a.length){L.push('','RUMORE SEGNALATO DAL PROPRIETARIO',...a);if(rum)L.push(rumTxt());const c=consigli();if(c.length)L.push('Da far controllare:',...c.map(x=>'- '+x))}
+ const d=Object.keys(D).filter(k=>S[k]!=null);if(d.length){L.push('','VALORI IN QUESTO MOMENTO');for(const k of d)L.push('- '+D[k][0]+': '+show(k)+' '+D[k][1])}
+ if(live&&mon?.length){L.push('','CONTROLLI SULLE EMISSIONI');for(const x of mon)L.push('- '+x[0]+': '+(x[1]?'completo':'in corso'))}
+ L.push('','Valori letti con uno strumento amatoriale. Marcia, consumo e pressione turbo sono calcolati dall\'app.');return L.join('\n')}
+$('mk').onclick=()=>{$('mt').textContent=scheda();$('mt').hidden=false;$('mc').hidden=false;$('ms').hidden=!navigator.share;$('mm').textContent='Scheda creata con i dati di adesso.'};
+$('mc').onclick=async()=>{try{await navigator.clipboard.writeText($('mt').textContent);$('mm').textContent='Copiata. Incollala in un messaggio o nelle note.'}catch{const r=document.createRange();r.selectNodeContents($('mt'));getSelection().removeAllRanges();getSelection().addRange(r);$('mm').textContent='Tieni premuto sul testo selezionato e scegli Copia.'}};
+$('ms').onclick=()=>navigator.share({text:$('mt').textContent}).catch(()=>{});
+$('sal').onclick=()=>{go('errori');location.hash='errori'};
+function polso(){if(pn0++%8===0)salute();rumT()}
 function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}
 const dimmi=x=>{$('vs').textContent=x;fonte()};
 const vero=()=>{if(!live){live=true;stripS();errs=[];letti=false;mon=null;errori();viaggi()}fonte();draw()};
@@ -440,7 +511,7 @@ const ERR={'nessun canale':'Questo dispositivo non è un lettore OBD. Scegli VEE
 async function veepeak(){if(obd?.on){obd.close();obd=null;trip=null;return dimmi('Scollegato')}
  if(!navigator.bluetooth)return dimmi('Qui il Bluetooth non c\'è: apri la pagina con Bluefy');if(!window.OBD)return dimmi('Lettore non caricato: ricarica la pagina');
  $('vc').disabled=true;const o=obd=new OBD({state:dimmi,data:v=>{if(obd===o&&live){reale(v);if(muto&&v.rpm!=null){muto=0;dimmi('Collegato al Veepeak')}}},silent:()=>{if(obd===o){muto=1;if(live)stripS();dimmi('L\'auto non risponde: accendi il quadro')}},lost:()=>{if(obd===o){trip=null;if(live)stripS();dimmi('Collegamento perso')}}});let muto=0;
- try{await o.connect();trip=null;vero();dimmi('Collegato al Veepeak');try{navigator.bluetooth.setScreenDimEnabled?.(true);await navigator.wakeLock?.request('screen')}catch{}}
+ try{await o.connect();trip=null;vero();dimmi('Collegato al Veepeak');leggi();try{navigator.bluetooth.setScreenDimEnabled?.(true);await navigator.wakeLock?.request('screen')}catch{}}
  catch(e){o.note('Errore: '+e.name+' '+e.message);o.close();dimmi(e.name==='NotFoundError'?'Nessun dispositivo scelto':e.name==='SecurityError'||e.name==='NotAllowedError'?'Bluetooth bloccato qui: apri la pagina con Bluefy':ERR[e.message]||'Collegamento non riuscito: riprova')}finally{$('vc').disabled=false;fonte()}}
 $('vc').onclick=veepeak;
 $('lgc').onclick=async()=>{const x=(obd?.log||[]).join('\n')||'Registro vuoto: premi prima Collega.';$('lgt').value=x;try{await navigator.clipboard.writeText(x);$('lgm').textContent='Copiato. Incollalo in chat.'}catch{$('lgt').hidden=false;$('lgt').select();$('lgm').textContent='Seleziona il testo qui sotto e copialo.'}};

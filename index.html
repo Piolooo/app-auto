@@ -110,6 +110,29 @@ section[hidden],[hidden]{display:none!important}
 <h2>Con i comandi BMW, da trovare</h2>
 <div class="nx">Temperatura olio motore</div><div class="nx">Riempimento e ultima rigenerazione del DPF</div><div class="nx">Temperatura dei gas di scarico</div><div class="nx">Chilometraggio e spie delle altre centraline</div>
 <p class="m">Il Veepeak può inviare questi comandi, ma gli indirizzi vanno trovati e provati sulla tua auto. Finché non sono verificati, l'app non mostra un numero.</p>
+<button id="toc2" class="go" style="margin-top:10px">Altre centraline</button>
+</section>
+
+<style>
+#cel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#cel button{display:grid;text-align:left;gap:0;padding:10px 12px;background:var(--deep)}#cel button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}#cel small{color:var(--mut)}
+#cvl button{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px;width:calc(100% + 32px);margin:0 -16px;border-radius:0;background:none;border-bottom:1px solid var(--line);text-align:left;padding:8px 16px}#cvl b{font:600 15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}#cvl small{color:var(--acc)}
+#cni,#lg2t{width:100%;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px;padding:0 10px}#cni{min-height:44px}
+</style>
+<section id="s-centraline" hidden>
+<h1>Altre centraline</h1>
+<p class="m">Valori letti con i comandi BMW, oltre a quelli standard del motore. L'app legge soltanto. L'airbag è escluso: non gli arriva nessuna richiesta.</p>
+<div id="cel"></div>
+<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button id="cva" class="go">Cerca in tutte</button><button id="exb">Esplora centraline</button></div>
+<p class="m" id="exm" role="status">Cercare in una centralina richiede alcuni minuti, ad auto ferma. Puoi farlo a pezzi: quello che trova resta salvato.</p>
+<div id="cev" hidden>
+<h2 id="cen"></h2>
+<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button id="cvw" class="go">Leggi dal vivo</button><button id="cvb">Cerca valori</button><button id="cvo" class="go" hidden aria-pressed="false">Segna prova</button><button id="cvx" hidden>Ferma</button></div>
+<p class="m" id="cvm" role="status"></p>
+<div id="cne" hidden style="margin:10px 0"><label for="cni" id="cnl"></label><div class="row" style="margin-top:6px"><input id="cni" maxlength="40" autocomplete="off"><button class="go" id="cns" style="flex:none">Salva</button></div></div>
+<div id="cvl"></div>
+<p class="m">I valori arrivano senza nome. Per capire cosa misura uno di loro, durante la lettura dal vivo premi Segna prova, fai una cosa sola (apri una porta, avvicina un ostacolo ai sensori), aspetta due giri e premi Fine prova. Tocca un valore per dargli un nome.</p>
+</div>
+<h2>Registro</h2><button id="lg2">Copia registro</button><p class="m" id="lg2m" role="status">Incollalo in chat: da lì do un nome ai valori.</p><textarea id="lg2t" readonly hidden rows="8" aria-label="Registro"></textarea>
 </section>
 
 <style>
@@ -255,11 +278,7 @@ section[hidden],[hidden]{display:none!important}
 <h2>Riquadri nella schermata Auto</h2><div class="ts" id="ts"></div>
 <h2>Avvisami quando</h2><div id="sls"></div>
 <h2>Adattatore</h2>
-<div class="pn"><div class="row"><b>Veepeak BLE+</b><small id="v2">Non collegato</small></div><p class="m">L'app chiede all'auto quali dati supporta e mostra solo quelli. Legge e basta: scrive soltanto quando premi Cancella errori.</p><button id="lgc" style="margin-top:10px">Copia registro</button><h2 style="font-size:18px;margin:18px 0 6px">Esplora centraline</h2><p class="m">Chiede a tutte le centraline dell'auto di presentarsi. Legge soltanto. Ad auto ferma e quadro acceso, dura circa un minuto.</p><button id="exb" style="margin-top:8px">Esplora centraline</button><p class="m" id="exm" role="status"></p><div id="exl"></div>
-<h2 style="font-size:18px;margin:18px 0 6px">Cerca valori nascosti</h2><p class="m">Chiede a una centralina, uno per uno, quali valori sa leggere. Legge soltanto. Dura alcuni minuti: fallo ad auto ferma, in folle e a motore acceso, così la batteria non si scarica.</p>
-<label class="row" for="cvs" style="margin-top:8px"><span>Centralina</span><select id="cvs" style="background:var(--bg);border:0;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;max-width:230px"></select></label>
-<div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button id="cvb">Cerca valori</button><button id="cvw">Osserva cambiamenti</button><button id="cvo" class="go" hidden aria-pressed="false">Ostacolo vicino</button><button id="cvx" hidden>Ferma</button></div>
-<p class="m" id="cvm" role="status"></p><div id="cvl" style="font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere"></div>
+<div class="pn"><div class="row"><b>Veepeak BLE+</b><small id="v2">Non collegato</small></div><p class="m">L'app chiede all'auto quali dati supporta e mostra solo quelli. Legge e basta: scrive soltanto quando premi Cancella errori.</p><button id="lgc" style="margin-top:10px">Copia registro</button><button id="toc" style="margin:10px 0 0 8px">Altre centraline</button>
 <p class="m" id="lgm" role="status">Se qualcosa non va, copialo e incollalo in chat.</p><textarea id="lgt" readonly hidden rows="8" aria-label="Registro del collegamento" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:16px"></textarea></div>
 <h2>Cosa resta fuori</h2>
 <ul><li>Logo, luci e start/stop: si cambiano con BimmerCode.</li><li>Pressione delle singole gomme: non è tra i dati standard.</li></ul>
@@ -275,7 +294,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=13"></script>
+<script src="obd.js?v=14"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -446,8 +465,8 @@ $('sls').oninput=e=>{const k=e.target.id.slice(3),l=L.find(x=>x[0]===k);P.lim[k]
 function draw(){const a=S.co!=null&&S.co>=P.lim.co?`Liquido a ${show('co')} °C: fermati appena puoi`:S.ba!=null&&S.ba<P.lim.ba&&!(live&&S.ba<6)?`Batteria a ${show('ba')} V`:S.co!=null&&S.co<60&&S.rpm>P.lim.rf?'Motore freddo: abbassa i giri':'';$('al').hidden=!a;if($('al').textContent!==a)$('al').textContent=a;({auto,guida,dati,luci,errori:polso})[tab]?.()}
 const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Salute','M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
 $('nv').innerHTML=N.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
-const all=[...N.map(n=>n[0]),'altro'];
-function go(x){tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena();if(tab==='errori'){salute();rumore()}}
+const all=[...N.map(n=>n[0]),'altro','centraline'];
+function go(x){if(x!=='centraline'&&tab==='centraline')obd?.halt();tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena();if(tab==='errori'){salute();rumore()}}
 $('nv').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);location.hash=b.dataset.t}};$('gear').onclick=()=>{go('altro');location.hash='altro'};
 addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x!==tab)go(x)});
 const Z={run:0,co0:null,coMax:null,vr:null,vmax:null,vS:0,idC:[],idW:[],bMax:0,bS:0,maf:null,rail:null,eS:0,eN:0};let zt=0,rec=null,rum=null,pn0=0;try{rum=JSON.parse(localStorage.getItem(KEY+'-rumore'))}catch{}
@@ -509,34 +528,42 @@ $('mc').onclick=async()=>{try{await navigator.clipboard.writeText($('mt').textCo
 $('ms').onclick=()=>navigator.share({text:$('mt').textContent}).catch(()=>{});
 $('sal').onclick=()=>{go('errori');location.hash='errori'};
 function polso(){if(pn0++%8===0)salute();rumT()}
-const ECU={0x01:'Airbag',0x10:'Gateway centrale',0x12:'Motore',0x18:'Cambio automatico',0x29:'Freni e stabilità',0x30:'Sterzo',0x40:'Modulo anteriore (FEM)',0x56:'Tetto e luci interne',0x60:'Quadro strumenti',0x63:'Radio e schermo',0x67:'Manopola di comando',0x72:'Modulo posteriore (REM)',0x78:'Clima'};
-$('exb').onclick=async()=>{if(!obd?.on){$('exm').textContent='Collega prima il Veepeak.';return}if(S.vel>0){$('exm').textContent='Si fa solo ad auto ferma.';return}
- $('exb').disabled=true;$('exl').innerHTML='';try{const q=await obd.explore(x=>{$('exm').textContent='Cerco le centraline: '+Math.round(x*100)+'%'});
-  if(q.err){$('exm').textContent='Con questo collegamento non posso esplorare le centraline.';return}
-  $('exm').textContent=(q.found.length?q.found.length===1?'Ha risposto una centralina.':'Hanno risposto '+q.found.length+' centraline.':'Non ha risposto nessuna centralina.')+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Ora copia il registro e incollalo in chat.';
-  $('exl').innerHTML=q.found.map(x=>`<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><span>${ECU[x.a]?esc(ECU[x.a])+', nome probabile':'Centralina non riconosciuta'}</span><b>${x.a.toString(16).toUpperCase().padStart(2,'0')}</b></div>`).join('')}
- catch{$('exm').textContent='Esplorazione interrotta. Premi Scollega e poi Collega.'}finally{$('exb').disabled=false}};
-const CV=[[0x72,'Modulo posteriore (REM)'],[0x40,'Modulo anteriore (FEM)'],[0x60,'Quadro strumenti'],[0x63,'Radio e schermo'],[0x78,'Clima'],[0x10,'Gateway centrale'],[0x17,'Centralina 17']];let cvF=0;const h4=n=>n.toString(16).toUpperCase().padStart(4,'0');
-$('cvs').innerHTML=CV.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
-const cvGet=a=>{try{return JSON.parse(localStorage.getItem(KEY+'-did-'+a))||[]}catch{return[]}};
-const cvUi=(on,obs)=>{$('cvb').hidden=$('cvw').hidden=!!on;$('cvx').hidden=!on;$('cvo').hidden=!obs;$('cvs').disabled=$('exb').disabled=!!on};
-const cvInfo=()=>{const n=cvGet(+$('cvs').value).length;$('cvm').textContent=n?'Valori già trovati su questa centralina: '+n+'.':'Su questa centralina non ho ancora cercato.'};
-$('cvs').onchange=cvInfo;cvInfo();
-$('cvx').onclick=()=>{obd?.halt();$('cvm').textContent='Mi fermo.'};
-$('cvo').onclick=()=>{cvF=cvF?0:1;$('cvo').setAttribute('aria-pressed',!!cvF);$('cvo').textContent=cvF?'Ostacolo tolto':'Ostacolo vicino'};
+const ECU={0x10:'Gateway centrale',0x12:'Motore',0x17:'Centralina 17',0x18:'Cambio automatico',0x1C:'Gestione assetto',0x29:'Freni e stabilità',0x30:'Sterzo',0x40:'Modulo anteriore (FEM)',0x56:'Tetto e luci interne',0x60:'Quadro strumenti',0x63:'Radio e schermo',0x67:'Manopola di comando',0x72:'Modulo posteriore (REM)',0x78:'Clima'};
+const AIR=0x01,h2=n=>n.toString(16).toUpperCase().padStart(2,'0'),h4=n=>n.toString(16).toUpperCase().padStart(4,'0'),jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}},jset=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}};
+let ecus=jget('-ecu',[0x10,0x17,0x1C,0x29,0x30,0x40,0x60,0x63,0x72,0x78]).filter(a=>a!==AIR),cvA=null,cvF=0,cvBusy=0,cvQ=0,cvOld={},cvEd=null,nomi=jget('-nomi',{});
+const cvVal=a=>jget('-val-'+a,{}),ecuN=a=>ECU[a]||'Centralina '+h2(a);
+const cvFmt=v=>v.length<=4?parseInt(v,16)+' ('+v+')':(v.match(/../g)||[]).slice(0,20).join(' ')+(v.length>40?' …':'');
+function ceList(){$('cel').innerHTML=ecus.map(a=>{const n=Object.keys(cvVal(a)).length;return`<button data-a="${a}" aria-pressed="${a===cvA}"><span>${esc(ecuN(a))}</span><small>${n?n===1?'1 valore':n+' valori':'da cercare'}</small></button>`}).join('')}
+function cvRows(a,vals,cand={}){const k=Object.keys(vals).sort();$('cvl').innerHTML=k.map(d=>{const v=vals[d],ch=cvOld[d]!=null&&cvOld[d]!==v;return`<button data-d="${d}"><span>${esc(nomi[a+'-'+d]||'Valore '+d)}${cand[d]?' <small>segue la prova</small>':''}</span><b${ch?' style="color:var(--acc)"':''}>${esc(cvFmt(v))}</b></button>`}).join('');cvOld={...vals}}
+function ceOpen(a){cvA=a;cvOld={};cvEd=null;$('cne').hidden=true;$('cev').hidden=false;$('cen').textContent=ecuN(a);const v=cvVal(a),n=Object.keys(v).length;$('cvm').textContent=n?'Valori dell\'ultima lettura. Premi Leggi dal vivo per aggiornarli.':'Qui non ho ancora cercato: premi Cerca valori.';cvRows(a,v);ceList()}
+const cvUi=(on,live2)=>{cvBusy=on;for(const i of['cvb','cvw','cva','exb'])$(i).hidden=!!on;$('cvx').hidden=!on;$('cvo').hidden=!live2;for(const b of $('cel').children)b.disabled=!!on};
 const cvPre=()=>!obd?.on?'Collega prima il Veepeak.':S.vel>0?'Si fa solo ad auto ferma.':'';
-$('cvb').onclick=async()=>{const e=cvPre();if(e)return void($('cvm').textContent=e);const a=+$('cvs').value;cvUi(1,0);$('cvl').textContent='';
- try{const q=await obd.sweep(a,0xD000,0xDFFF,(x,n)=>{$('cvm').textContent='Cerco: '+Math.round(x*100)+'%. Trovati finora: '+n+'.'});
-  if(q.err)$('cvm').textContent='L\'adattatore ha rifiutato i comandi necessari.';
-  else{if(q.hits.length)try{localStorage.setItem(KEY+'-did-'+a,JSON.stringify(q.hits.map(x=>x[0])))}catch{}
-   $('cvm').textContent=(q.silent?'La centralina ha smesso di rispondere. ':q.stopped?'Ricerca fermata. ':'Ricerca finita. ')+'Valori trovati: '+q.hits.length+'.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Copia il registro e incollalo in chat.'}}
- catch{$('cvm').textContent='Ricerca interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0)}};
-$('cvw').onclick=async()=>{const e=cvPre();if(e)return void($('cvm').textContent=e);const a=+$('cvs').value,d=cvGet(a);if(!d.length)return void($('cvm').textContent='Prima premi Cerca valori su questa centralina.');
- cvF=0;$('cvo').textContent='Ostacolo vicino';$('cvo').setAttribute('aria-pressed','false');cvUi(1,1);$('cvl').textContent='';
- try{const q=await obd.watch(a,d,()=>cvF,(p,s,rows)=>{const c=rows.filter(x=>x[2]);$('cvm').textContent='Passate a campo libero: '+p[0]+', con ostacolo: '+p[1]+'. Ogni passata dura circa '+(s<1.5?'un secondo':Math.round(s)+' secondi')+'. Candidati: '+c.length+'.';
-   $('cvl').innerHTML=c.concat(rows.filter(x=>!x[2])).slice(0,40).map(x=>`<div style="border-bottom:1px solid var(--line);padding:4px 0">${h4(x[0])} ${esc(x[1].slice(0,40))} <span class="m">${x[2]?'segue l\'ostacolo':'varia'}</span></div>`).join('')});
-  $('cvm').textContent=q.err?'L\'adattatore ha rifiutato i comandi necessari.':'Osservazione finita.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')+' Copia il registro e incollalo in chat.'}
- catch{$('cvm').textContent='Osservazione interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0)}};
+async function cvSweep(a,pre=''){const q=await obd.sweep(a,0xD000,0xDFFF,(x,n)=>{$('cvm').textContent=pre+'Cerco: '+Math.round(x*100)+'%. Trovati finora: '+n+'.'});
+ if(!q.err&&q.hits.length){const o={};for(const[d,v]of q.hits)o[h4(d)]=v.slice(0,64);jset('-val-'+a,o)}return q}
+const cvEnd=q=>q.err?'L\'adattatore ha rifiutato i comandi necessari.':(q.silent?'La centralina ha smesso di rispondere. ':q.stopped?'Ricerca fermata. ':'Ricerca finita. ')+'Valori trovati: '+q.hits.length+'.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.');
+$('cel').onclick=e=>{const b=e.target.closest('button');if(b&&!cvBusy){ceOpen(+b.dataset.a);$('cev').scrollIntoView({block:'start'})}};
+$('cvx').onclick=()=>{cvQ=0;obd?.halt();$('cvm').textContent='Mi fermo.'};
+$('cvo').onclick=()=>{cvF=cvF?0:1;$('cvo').setAttribute('aria-pressed',!!cvF);$('cvo').textContent=cvF?'Fine prova':'Segna prova'};
+$('cvb').onclick=async()=>{const e=cvPre();if(e)return void($('cvm').textContent=e);const a=cvA;cvUi(1,0);try{const q=await cvSweep(a);ceOpen(a);$('cvm').textContent=cvEnd(q)}catch{$('cvm').textContent='Ricerca interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0)}};
+$('cva').onclick=async()=>{const e=cvPre();if(e)return void($('exm').textContent=e);const L=ecus.filter(a=>!Object.keys(cvVal(a)).length);if(!L.length)return void($('exm').textContent='Ho già cercato in tutte le centraline.');
+ cvUi(1,0);cvQ=1;$('cev').hidden=false;let i=0,tot=0;try{for(const a of L){if(!cvQ||!obd?.on)break;i++;cvA=a;$('cen').textContent=ecuN(a);$('cvl').innerHTML='';const q=await cvSweep(a,'Centralina '+i+' di '+L.length+'. ');if(q.err||!q.back){$('cvm').textContent=cvEnd(q);break}tot+=q.hits.length;if(q.stopped)break}
+  $('exm').textContent=(cvQ&&i===L.length?'Ricerca finita in tutte le centraline. ':'Ricerca fermata: riprende da dove è arrivata. ')+'Valori nuovi: '+tot+'.'}catch{$('exm').textContent='Ricerca interrotta. Premi Scollega e poi Collega.'}finally{cvQ=0;cvUi(0,0);if(cvA!=null)ceOpen(cvA)}};
+$('cvw').onclick=async()=>{const e=cvPre();if(e)return void($('cvm').textContent=e);const a=cvA,v=cvVal(a),d=Object.keys(v).map(x=>parseInt(x,16));if(!d.length)return void($('cvm').textContent='Prima premi Cerca valori su questa centralina.');
+ cvF=0;$('cvo').textContent='Segna prova';$('cvo').setAttribute('aria-pressed','false');cvUi(1,1);
+ try{const q=await obd.watch(a,d,()=>cvF,(p,s,rows,all)=>{const c={};for(const x of rows)if(x[2])c[h4(x[0])]=1;for(const[k,x]of all)v[h4(k)]=x.slice(0,64);$('cvm').textContent='Letture: '+(p[0]+p[1])+(p[1]?', di cui '+p[1]+' durante la prova':'')+'. Un giro dura circa '+(s<1.5?'un secondo':Math.round(s)+' secondi')+'. In colore i valori appena cambiati.';if(cvEd==null)cvRows(a,v,c)});
+  jset('-val-'+a,v);$('cvm').textContent=q.err?'L\'adattatore ha rifiutato i comandi necessari.':'Lettura fermata.'+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')}
+ catch{$('cvm').textContent='Lettura interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0)}};
+$('cvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;cvEd=b.dataset.d;$('cne').hidden=false;$('cnl').textContent='Nome per il valore '+cvEd;$('cni').value=nomi[cvA+'-'+cvEd]||'';$('cni').focus()};
+$('cns').onclick=()=>{const t=$('cni').value.trim().slice(0,40),k=cvA+'-'+cvEd;if(t)nomi[k]=t;else delete nomi[k];jset('-nomi',nomi);cvEd=null;$('cne').hidden=true;cvOld={};cvRows(cvA,cvVal(cvA))};
+$('exb').onclick=async()=>{const e=cvPre();if(e)return void($('exm').textContent=e);cvUi(1,0);
+ try{const q=await obd.explore(x=>{$('exm').textContent='Cerco le centraline: '+Math.round(x*100)+'%'});
+  if(q.err){$('exm').textContent='Con questo collegamento non posso esplorare le centraline.';return}
+  if(q.found.length){ecus=q.found.map(x=>x.a).filter(a=>a!==AIR);jset('-ecu',ecus)}
+  $('exm').textContent=(q.found.length?q.found.length===1?'Ha risposto una centralina.':'Hanno risposto '+q.found.length+' centraline.':'Non ha risposto nessuna centralina.')+(q.back?'':' La lettura normale non è ripartita: premi Scollega e poi Collega.')}
+ catch{$('exm').textContent='Esplorazione interrotta. Premi Scollega e poi Collega.'}finally{cvUi(0,0);ceList()}};
+$('lg2').onclick=async()=>{const x=(obd?.log||[]).join('\n')||'Registro vuoto: premi prima Collega.';$('lg2t').value=x;try{await navigator.clipboard.writeText(x);$('lg2m').textContent='Copiato. Incollalo in chat.'}catch{$('lg2t').hidden=false;$('lg2t').select();$('lg2m').textContent='Seleziona il testo qui sotto e copialo.'}};
+for(const i of['toc','toc2'])$(i).onclick=()=>{go('centraline');location.hash='centraline'};
+ceList();
 function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}
 const dimmi=x=>{$('vs').textContent=x;fonte()};
 const vero=()=>{if(!live){live=true;stripS();errs=[];letti=false;mon=null;errori();viaggi()}fonte();draw()};

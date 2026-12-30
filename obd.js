@@ -60,7 +60,7 @@ class OBD {
   // Risposta di una centralina BMW (indirizzamento esteso): righe con ID 6xx, byte F1 del tester, poi i dati
   static ext(s, a) { const M = OBD.extAll(s, a); return M.find(m => m[0] !== 0x7F) || M.at(-1) || null; }
   async normal() { const c = (x, ms) => this.cmd(x, ms || 2000).catch(() => ''); await c('ATD'); for (const x of ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATAT1', 'ATSP6']) await c(x); const back = !!(await this.ask('0100', 6000)); this.note(back ? 'Lettura normale ripristinata' : 'Lettura normale NON ripristinata'); return back; }
-  async target(a) { const h = a.toString(16).toUpperCase().padStart(2, '0'); for (const x of ['ATSH6F1', 'ATCRA6' + h, 'ATCEA' + h, 'ATFCSH6F1', 'ATFCSD' + h + '300000', 'ATFCSM1', 'ATAT1', 'ATST19']) if (!/OK/i.test(await this.cmd(x, 1500).catch(() => ''))) { this.note(x + ' rifiutato'); return false; } return true; }
+  async target(a) { if (a === 0x01) { this.note('Airbag escluso'); return false; } const h = a.toString(16).toUpperCase().padStart(2, '0'); for (const x of ['ATSH6F1', 'ATCRA6' + h, 'ATCEA' + h, 'ATFCSH6F1', 'ATFCSD' + h + '300000', 'ATFCSM1', 'ATAT1', 'ATST19']) if (!/OK/i.test(await this.cmd(x, 1500).catch(() => ''))) { this.note(x + ' rifiutato'); return false; } return true; }
   // Cerca quali identificativi la centralina sa leggere, uno per uno. Solo lettura (servizio 22).
   sweep(a, from, to, progress) { return this.run(async () => { const hx = (n, l = 2) => n.toString(16).toUpperCase().padStart(l, '0'), hits = []; this.stop = false; this.note('--- Cerca valori, centralina ' + hx(a) + ', da ' + hx(from, 4) + ' a ' + hx(to, 4) + ' ---');
       if (!await this.target(a)) { await this.normal(); return { err: 'mode' }; } let miss = 0, n = 0, d = from; this.hush = true;
@@ -69,10 +69,10 @@ class OBD {
   // Rilegge in continuazione i valori trovati e li separa per situazione (flag 0 o 1), per vedere quali seguono l'ostacolo
   watch(a, dids, flag, tick) { return this.run(async () => { const hx = (n, l = 2) => n.toString(16).toUpperCase().padStart(l, '0'), T = new Map(), top = m => [...m].sort((x, y) => y[1] - x[1]).map(x => x[0]); this.stop = false; this.note('--- Osserva cambiamenti, centralina ' + hx(a) + ', ' + dids.length + ' valori ---');
       if (!await this.target(a)) { await this.normal(); return { err: 'mode' }; } let miss = 0; const pass = [0, 0]; this.hush = true;
-      const rows = () => [...T].map(([d, e]) => { const A = top(e.s[0]), B = top(e.s[1]), n = new Set([...A, ...B]).size; return n < 2 ? null : [d, e.last, A.length && B.length && A[0] !== B[0] && n <= 12 ? 1 : 0, A, B]; }).filter(Boolean);
-      try { while (this.on && !this.stop && miss < 40) { const f = flag() ? 1 : 0, t0 = performance.now(); for (const d of dids) { if (!this.on || this.stop) break; const m = OBD.ext(await this.cmd('22' + hx(d, 4), 900).catch(() => ''), a); if (!m || m[0] !== 0x62) { miss++; continue; } miss = 0; const v = m.slice(3).map(x => hx(x)).join(''); let e = T.get(d); if (!e) T.set(d, e = { s: [new Map(), new Map()], last: v }); e.last = v; if ((flag() ? 1 : 0) === f) e.s[f].set(v, (e.s[f].get(v) || 0) + 1); } if (!this.stop) pass[f]++; tick(pass, (performance.now() - t0) / 1000, rows()); } } finally { this.hush = false; }
-      for (const r of rows()) this.log.push(hx(a) + ' ' + hx(r[0], 4) + (r[2] ? ' CANDIDATO' : ' varia') + ' | libero: ' + r[3].slice(0, 5).join(' ').slice(0, 150) + ' | ostacolo: ' + r[4].slice(0, 5).join(' ').slice(0, 150));
-      this.note('Passate libero ' + pass[0] + ', ostacolo ' + pass[1]); const back = await this.normal(); return { back, pass }; }); }
+      const rows = () => [...T].map(([d, e]) => { const A = top(e.s[0]), B = top(e.s[1]), n = new Set([...A, ...B]).size; return n < 2 ? null : [d, e.last, A.length && B.length && A[0] !== B[0] && n <= 12 ? 1 : 0, A, B]; }).filter(Boolean), all = () => [...T].map(([d, e]) => [d, e.last]);
+      try { while (this.on && !this.stop && miss < 40) { const f = flag() ? 1 : 0, t0 = performance.now(); for (const d of dids) { if (!this.on || this.stop) break; const m = OBD.ext(await this.cmd('22' + hx(d, 4), 900).catch(() => ''), a); if (!m || m[0] !== 0x62) { miss++; continue; } miss = 0; const v = m.slice(3).map(x => hx(x)).join(''); let e = T.get(d); if (!e) T.set(d, e = { s: [new Map(), new Map()], last: v }); e.last = v; if ((flag() ? 1 : 0) === f) e.s[f].set(v, (e.s[f].get(v) || 0) + 1); } if (!this.stop) pass[f]++; tick(pass, (performance.now() - t0) / 1000, rows(), all()); } } finally { this.hush = false; }
+      for (const r of rows()) this.log.push(hx(a) + ' ' + hx(r[0], 4) + (r[2] ? ' CANDIDATO' : ' varia') + ' | normale: ' + r[3].slice(0, 5).join(' ').slice(0, 150) + ' | prova: ' + r[4].slice(0, 5).join(' ').slice(0, 150));
+      this.note('Letture normali ' + pass[0] + ', durante la prova ' + pass[1]); const back = await this.normal(); return { back, pass }; }); }
   halt() { this.stop = true; }
   // Chiede a ogni indirizzo chi è (lettura dell'identificativo F150). Solo lettura.
   explore(progress) { return this.run(async () => {
@@ -81,7 +81,7 @@ class OBD {
       await c('ATSH6F1'); await c('ATCF600'); await c('ATCM700'); await c('ATST30'); await c('ATAT0');
       let cea = /OK/i.test(await c('ATCEA12')); if (!cea) { await c('ATCAF0'); this.note('Senza indirizzo esteso: provo in modo grezzo'); }
       this.hush = true;
-      try { for (let a = 1; a < 0x80 && this.on; a++) { progress(a / 127); if (a === 0x71) continue; let r; if (cea) { await c('ATCEA' + hx(a)); r = await c('22F150', 1300); } else r = await c(hx(a) + '0322F150000000', 1300);
+      try { for (let a = 2; a < 0x80 && this.on; a++) { progress(a / 127); if (a === 0x71) continue; let r; if (cea) { await c('ATCEA' + hx(a)); r = await c('22F150', 1300); } else r = await c(hx(a) + '0322F150000000', 1300);
           const d = OBD.ext(r, a); if (d) { const ok = d[0] === 0x62; found.push({ a, ok, id: ok ? d.slice(3).map(hx).join('') : '' }); this.log.push('Centralina ' + hx(a) + ' → ' + r.replace(/[\r\n]+/g, ' | ').slice(0, 80)); } } }
       finally { this.hush = false; }
       this.note('Trovate: ' + (found.map(x => hx(x.a)).join(' ') || 'nessuna'));

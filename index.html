@@ -24,13 +24,18 @@ section[hidden],[hidden]{display:none!important}
 <style>
 #top{margin-bottom:12px}#top button{padding:0;width:44px;background:none}
 #sc{background:var(--deep);border:0;border-radius:12px;min-height:44px;padding:0 10px;font-size:16px;max-width:210px}
+#agb{display:grid;gap:0;width:100%;text-align:left;margin-bottom:12px;position:sticky;top:8px;z-index:6;border-radius:12px;padding:10px 14px;background:var(--up);box-shadow:inset 0 0 0 2px var(--cold),0 6px 18px #0006}#agb small{font-weight:400;color:inherit}#agb.s1{box-shadow:inset 0 0 0 2px var(--acc),0 6px 18px #0006}#agb.s2{background:#ffd23c;color:#2b2000;box-shadow:0 6px 18px #0006}#agb.s3{background:var(--hot);color:#2a0500;box-shadow:0 6px 18px #0006}
+#agc{background:var(--up);border-radius:14px;padding:12px 14px;margin:12px 0 4px}#agc .m{margin:6px 0 0}
+.agd{border-bottom:1px solid var(--line)}.agd summary{display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;padding:11px 0;cursor:pointer;list-style:none}.agd summary::-webkit-details-marker{display:none}.agd summary span{display:grid}.agd summary small{color:var(--mut)}.agd i{width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--ok)}.agd.s1 i{background:var(--acc)}.agd.s2 i{background:#ffd23c}.agd.s3 i{background:var(--hot)}.agd>p{margin:0 0 10px 26px}
+.aga{background:var(--deep);border-radius:12px;padding:12px 14px;margin:0 0 12px}.aga p{margin:4px 0 10px}.aga ul{margin:4px 0 10px;padding-left:20px}.aga li{margin:4px 0}.aga small{color:var(--mut)}
+.tg[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}#agk{margin-top:14px}#agk summary{cursor:pointer;padding:10px 0;font-weight:600}#agi ul{margin:6px 0;padding-left:20px}#agi small{color:var(--mut)}
 #al{background:var(--hot);color:#2a0500;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
 </style>
 <div id="top" class="row"><label class="row" for="sc" style="gap:8px"><small id="src">Dati simulati</small>
 <select id="sc"><option value="live">La mia auto</option><option value="freddo">Partenza a freddo</option><option value="citta" selected>In città</option><option value="auto">Autostrada</option><option value="caldo">Surriscaldamento</option></select></label>
 <button id="gear" aria-label="Impostazioni"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
 <div id="vb" class="row" style="background:var(--deep);border-radius:12px;padding:10px 12px;margin-bottom:12px"><span id="vs" role="status">Collega il Veepeak per vedere i dati veri</span><button class="go" id="vc" style="flex:none">Collega</button></div>
-<div id="al" role="alert" hidden></div>
+<div id="al" role="alert" hidden></div><button id="agb" role="alert" hidden></button>
 
 <style>
 #car{display:block;width:100%;height:auto;max-height:62vh;margin:4px 0 0}
@@ -155,7 +160,10 @@ section[hidden],[hidden]{display:none!important}
 #sk>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:2px 12px;border-bottom:1px solid var(--line);padding:11px 0}#sk i{width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--line)}#sk .ok i{background:var(--ok)}#sk .warn i{background:#ffd23c}#sk .bad i{background:var(--hot)}#sk .info i{background:var(--cold)}#sk span{color:var(--mut);font-size:14px;white-space:nowrap}#sk small{grid-column:2}
 #mt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);margin:10px -16px 0;padding:14px 16px;font:14px/1.5 ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text}
 </style>
-<h1 id="sh">Salute dell'auto</h1><p class="m" id="sv"></p><div id="sk"></div>
+<h1 id="sh">Salute dell'auto</h1><p class="m" id="sv"></p>
+<div id="agc"><div class="row" style="justify-content:space-between;margin:0"><b id="ags"></b><button id="agn" class="go" style="flex:none">Analizza adesso</button></div><p class="m" id="agm" role="status"></p></div>
+<div id="agl"></div>
+<h2 style="font-size:18px;margin-top:22px">Controlli dell'app</h2><div id="sk"></div>
 <h2 id="eh"></h2><p class="m" id="ep"></p><div id="el" style="margin-top:14px"></div>
 <div class="row" style="margin-top:14px;justify-content:flex-start"><button class="go" id="rd">Leggi di nuovo</button><button id="cl">Cancella errori</button></div>
 <div id="cf" hidden><b>Cancellare gli errori?</b><p>La spia si spegne, ma il guasto resta: se c'è ancora, l'errore torna. Si azzerano anche i controlli sulle emissioni. Fallo a motore spento e quadro acceso.</p><div class="row"><button class="go" id="cy">Cancella</button><button id="cx">Annulla</button></div></div>
@@ -165,13 +173,14 @@ section[hidden],[hidden]{display:none!important}
 <h2>Caccia al rumore</h2>
 <p class="m">L'app non sente i rumori, ma registra in che condizioni compaiono: temperatura, giri, da fermo o in marcia. Parti a motore freddo e segnala quando lo senti.</p>
 <div id="rn"></div>
-<h2>Chiedi a Claude</h2>
-<p class="m">Manda a Claude i controlli, gli errori e i dati letti dall'auto e ti risponde in parole semplici. Serve una tua chiave e ogni domanda costa pochi centesimi. Il numero di telaio non viene inviato.</p>
-<div id="aik"><label for="aki">La tua chiave di Claude</label><div class="row" style="margin-top:6px"><input id="aki" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px"><button class="go" id="aks" style="flex:none">Salva</button></div></div>
-<div id="aig" hidden><label for="aiq">La tua domanda (facoltativa)</label><textarea id="aiq" rows="2" maxlength="600" placeholder="Per esempio: cosa può essere il rumore a freddo?" style="width:100%;margin-top:6px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px"></textarea>
-<div class="row" style="flex-wrap:wrap"><button class="go" id="aib">Controlla la mia auto</button><select id="aiv" aria-label="Modello" style="min-height:44px;background:var(--up);border:0;border-radius:12px;padding:0 10px"><option value="claude-sonnet-5-6">Sonnet</option><option value="claude-haiku-5-5">Haiku (più economico)</option><option value="claude-opus-5-6">Opus</option></select></div></div>
-<p class="m" id="aim" role="status"></p><pre id="aio" hidden style="white-space:pre-wrap;font:inherit;background:var(--deep);border-radius:12px;padding:12px;margin:8px 0"></pre>
-<button id="aid" hidden>Togli la chiave</button>
+<h2>Agente</h2>
+<p class="m">Sorveglia i dati mentre guidi, senza che tu chieda niente. Quando qualcosa non torna ti avvisa subito e, se c'è la chiave, chiede a Claude di incrociare tutti i dati e spiegare la causa più probabile. A fine viaggio confronta i valori con quelli dei viaggi precedenti per accorgersi di ciò che sta peggiorando. Funziona solo con l'app aperta sullo schermo. Il numero di telaio non viene inviato.</p>
+<div class="row" style="flex-wrap:wrap"><button id="ag1" class="tg"></button><button id="ag2" class="tg"></button><button id="ag3" class="tg"></button></div>
+<div id="aik" style="margin-top:14px"><label for="aki">La tua chiave di Claude</label><div class="row" style="margin-top:6px"><input id="aki" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px"><button class="go" id="aks" style="flex:none">Salva</button></div></div>
+<label for="aiq" style="display:block;margin-top:14px">Una domanda per l'agente</label><textarea id="aiq" rows="2" maxlength="600" placeholder="Per esempio: cosa può essere il rumore a freddo?" style="width:100%;margin-top:6px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px"></textarea>
+<div class="row" style="flex-wrap:wrap"><button id="aib">Chiedi</button><select id="aiv" aria-label="Modello di Claude" style="min-height:44px;background:var(--up);border:0;border-radius:12px;padding:0 10px"><option value="claude-sonnet-5-6">Sonnet</option><option value="claude-haiku-5-5">Haiku (più economico)</option><option value="claude-opus-5-6">Opus (più caro)</option></select><button id="aid" hidden>Togli la chiave</button></div>
+<p class="m" id="aim" role="status"></p>
+<details id="agk"><summary>Cosa ha imparato sulla tua auto</summary><div id="agi"></div><button id="agz" style="margin-top:8px">Azzera la memoria dell'agente</button></details>
 <h2>Scheda per il meccanico</h2>
 <p class="m">Riassume errori, controlli, rumore e valori del momento in un testo da mostrare o inviare.</p>
 <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="go" id="mk">Crea la scheda</button><button id="mc" hidden>Copia</button><button id="ms" hidden>Condividi</button></div><p class="m" id="mm" role="status"></p><pre id="mt" hidden></pre>
@@ -311,7 +320,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=18"></script>
+<script src="obd.js?v=19"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -339,7 +348,7 @@ function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','
 let tl0=0,ts=0;function corsa(){const n=performance.now(),d=tl0?Math.min(2,(n-tl0)/1000):0;tl0=n;if(!live||!obd?.on||S.vel==null||performance.now()-obd.at>3000)return;
  if(!trip){if(S.vel<3)return;trip={id:Date.now(),km:0,l:0,s:0}}trip.km+=S.vel*d/3600;trip.l+=(S.lh||0)*d/3600;trip.s+=d;
  if(n-ts>10000&&trip.km>.1){ts=n;const i=trips.findIndex(x=>x.id===trip.id);i<0?trips.unshift({...trip}):trips[i]={...trip};trips=trips.slice(0,60);try{localStorage.setItem(KEY+'-viaggi',JSON.stringify(trips));localStorage.setItem(KEY+'-marce',JSON.stringify(K))}catch{}if(tab==='viaggi')viaggi()}}
-function step(d){sorv();if(live){corsa();for(const k in D)if(S[k]!=null){H[k].push(S[k]);if(H[k].length>240)H[k].shift()}return}t+=d;
+function step(d){sorv();agTick();if(live){corsa();for(const k in D)if(S[k]!=null){H[k].push(S[k]);if(H[k].length>240)H[k].shift()}return}t+=d;
  const w=t%46,city=w<6?0:w<18?(w-6)*4.2:w<30?50+4*Math.sin(w):w<38?50-(w-30)*6.2:0;
  const tg=sc==='auto'?126+7*Math.sin(t/7):sc==='caldo'?88+6*Math.sin(t/6):city,dv=cl(tg-S.vel,-9*d,5*d);S.vel=Math.max(0,S.vel+dv);
  const v=S.vel,ac=dv/d;let g=0;if(v>3){g=1;while(g<6&&v/K[g-1]*1000>(sc==='auto'?2600:2150))g++}
@@ -483,7 +492,7 @@ function draw(){const a=S.co!=null&&S.co>=P.lim.co?`Liquido a ${show('co')} °C:
 const N=[['auto','Auto','M7 20V9c0-4 2-6 5-6s5 2 5 6v11zM8 10h8M8 16h8'],['guida','Guida','M4 18a9 9 0 1 1 16 0M12 14l4-5'],['dati','Dati','M3 17l5-6 4 4 8-9'],['luci','Luci','M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0'],['errori','Salute','M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z'],['viaggi','Viaggi','M6 21V9M6 9a3 3 0 1 1 .1 0M6 17h8a4 4 0 0 0 0-8h-2']];
 $('nv').innerHTML=N.map(n=>`<button data-t="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${n[2]}"/></svg>${n[1]}</button>`).join('');
 const all=[...N.map(n=>n[0]),'altro','centraline','park'];
-function go(x){if((x!=='centraline'&&tab==='centraline')||(x!=='park'&&tab==='park'))obd?.halt();tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena();if(tab==='errori'){salute();rumore()}}
+function go(x){if((x!=='centraline'&&tab==='centraline')||(x!=='park'&&tab==='park'))obd?.halt();tab=all.includes(x)?x:'auto';for(const k of all)$('s-'+k).hidden=k!==tab;for(const b of $('nv').children)b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);draw();scena();if(tab==='errori'){salute();rumore();agDraw()}}
 $('nv').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);location.hash=b.dataset.t}};$('gear').onclick=()=>{go('altro');location.hash='altro'};
 addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x!==tab)go(x)});
 const Z={run:0,co0:null,coMax:null,vr:null,vmax:null,vS:0,idC:[],idW:[],bMax:0,bS:0,maf:null,rail:null,eS:0,eN:0};let zt=0,rec=null,rum=null,pn0=0;try{rum=JSON.parse(localStorage.getItem(KEY+'-rumore'))}catch{}
@@ -592,18 +601,138 @@ $('pkb').onclick=async()=>{if(pkOn){obd?.halt();return}if(!obd?.on)return void($
  catch{$('pkm').textContent='Lettura interrotta. Premi Scollega e poi Collega.'}finally{pkOn=0;$('pkb').textContent='Avvia';$('pkb').classList.add('go');pkDraw(null)}};
 $('pkf').onclick=()=>{pkFlip=pkFlip?0:1;jset('-pdc',pkFlip);$('pkm').textContent='Lati scambiati.'};
 $('top').onclick=()=>{go('park');location.hash='park'};pkDraw(null);
-const AIK=KEY+'-chiave',aiKey=()=>{try{return localStorage.getItem(AIK)||''}catch{return''}};let aiBusy=0;
-const aiSys='Sei un assistente di diagnosi per un\'auto: BMW 114d F21 prima del restyling, motore diesel N47 1.6 da 95 CV, cambio manuale. Ricevi i dati letti dalla presa OBD con un adattatore ELM327 e le note del proprietario. Rispondi in italiano, in modo breve e chiaro per uno schermo di telefono: prima cosa c\'è da guardare adesso, poi cosa tenere d\'occhio, poi cosa chiedere al meccanico. Ragiona solo sui dati che hai e di\' chiaramente cosa non si può sapere da questi dati. Il consumo e alcune soglie sono stime dell\'app. Non sostituisci un meccanico: per freni, sterzo, airbag e rumori del motore consiglia sempre un controllo di persona. Niente formattazione markdown.';
-function aiUi(){const k=aiKey();$('aik').hidden=!!k;$('aig').hidden=!k;$('aid').hidden=!k}
-$('aks').onclick=()=>{const k=$('aki').value.trim();if(!/^sk-ant-/.test(k))return void($('aim').textContent='Non sembra una chiave di Claude: inizia con sk-ant-.');try{localStorage.setItem(AIK,k)}catch{}$('aki').value='';$('aim').textContent='Chiave salvata solo su questo telefono.';aiUi()};
-$('aid').onclick=()=>{try{localStorage.removeItem(AIK)}catch{}$('aim').textContent='Chiave tolta da questo telefono.';$('aio').hidden=true;aiUi()};
-$('aib').onclick=async()=>{if(aiBusy)return;const q=$('aiq').value.trim().slice(0,600),dati=scheda().split('\n').filter(x=>!/telaio|VIN/i.test(x)).join('\n'),reg=(obd?.log||[]).filter(x=>!/→ 7E8\w+$|ATRV|Telaio/.test(x)).slice(-60).join('\n');
- aiBusy=1;$('aib').disabled=true;$('aim').textContent='Chiedo a Claude…';
- try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:$('aiv').value,max_tokens:1200,system:aiSys,messages:[{role:'user',content:(q?'Domanda del proprietario: '+q:'Fammi un controllo generale della salute dell\'auto.')+'\n\nDATI DELL\'APP\n'+dati+(reg?'\n\nULTIME RIGHE DEL REGISTRO\n'+reg:'')+(live?'':'\n\nATTENZIONE: l\'app in questo momento mostra dati simulati, non dell\'auto vera.')}]})}),j=await r.json().catch(()=>null);
-  if(!r.ok){$('aim').textContent=r.status===401?'La chiave non è valida: toglila e rimettila.':r.status===404?'Questo modello non esiste per la tua chiave: scegline un altro.':r.status===429?'Troppe richieste o credito finito: riprova più tardi.':'Claude ha risposto con un errore ('+r.status+').';return}
-  $('aio').textContent=(j?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n')||'Risposta vuota.';$('aio').hidden=false;$('aim').textContent='Risposta di Claude. Sono indicazioni, non una diagnosi certa.'}
- catch{$('aim').textContent='Non riesco a raggiungere Claude: controlla la connessione a internet.'}finally{aiBusy=0;$('aib').disabled=false}};
-aiUi();
+// ===== Agente: sorveglia i dati da solo, avvisa quando qualcosa non torna e chiede a Claude di ragionarci =====
+const agS=Object.assign({on:1,fine:1,voce:0,max:15,mod:'claude-sonnet-5-6',nota:'',pmin:15,pmax:70,dtc:null,day:'',n:0},jget('-agente',{}));
+let agV=jget('-ag-viaggi',[]),agD=jget('-ag-diario',[]),ss=null,agT=0,agOff=0,agV0=null,agE=null,agR=[],agR10=[],agH={},agSig=null,agQ=Promise.resolve(),agBn=null,agAll=0,agSt=0,agZ=0;
+const agSave=()=>jset('-agente',agS),agKey=()=>{try{return localStorage.getItem(KEY+'-chiave')||''}catch{return''}},agX=x=>esc(String(x??''));
+const agMed=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null},agR1=(x,n=1)=>x==null||!isFinite(x)?null:+(+x).toFixed(n),agCap=(a,x,n)=>{a.push(x);if(a.length>n)a.shift()},agN=(x,n=0)=>x==null||!isFinite(x)?'–':f(+x,n);
+const agSd=a=>{if(a.length<10)return null;const m=a.reduce((x,y)=>x+y)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const agF={v0:['Batteria a riposo','V',2],vch:['Tensione a motore acceso','V',1],bMed:['Spinta del turbo in accelerata','bar',2],rMed:['Pressione del gasolio in accelerata','bar',0],mR:['Aria aspirata rispetto al previsto','',2],iR:['Giri al minimo','giri',0],iS:['Oscillazione del minimo','giri',0],iMaf:['Aria al minimo','g/s',1],iRail:['Pressione del gasolio al minimo','bar',0],coC:['Temperatura in marcia','°C',0],tw:['Tempo per arrivare a 80 °C','s',0],egr:['Scarto della valvola EGR','%',0],ix:['Aria aspirata sopra quella esterna','°C',0],cons:['Consumo stimato','L/100 km',1]};
+const agNew=()=>({id:Date.now(),run:0,km:0,l:0,sv:0,k:0,co0:null,coMax:null,tw:null,amb:null,v0:agV0,vch:[],iR:[],iMaf:0,iMafN:0,iRail:0,iRailN:0,cr:[],ix:[],eN:0,eA:0,cat:null,ep:[],ev:{},calls:0,dtcT:0,nb:0,nbl:0,nr:0,nm:0,save:0});
+function agFeat(s=ss){const b=s.ep.map(e=>e.b),i=s.iR.length>=20;return{id:s.id,s:Math.round(s.run),km:agR1(s.km,1),vm:agR1(s.run>0?s.sv/s.run:0,0),amb:s.amb,co0:s.co0,coMax:s.coMax,tw:s.tw,coC:agMed(s.cr),v0:agR1(s.v0,2),vch:agR1(agMed(s.vch),2),iR:i?agR1(s.iR.reduce((x,y)=>x+y)/s.iR.length,0):null,iS:i?agR1(agSd(s.iR),0):null,iMaf:s.iMafN>=20?agR1(s.iMaf/s.iMafN,1):null,iRail:s.iRailN>=20?agR1(s.iRail/s.iRailN,0):null,nE:s.ep.length,bMed:agR1(agMed(b),2),bMax:b.length?agR1(Math.max(...b),2):null,rMed:agR1(agMed(s.ep.map(e=>e.rail)),0),mR:agR1(agMed(s.ep.map(e=>e.mr)),2),egr:s.eN>=60?agR1(s.eA/s.eN,0):null,ix:agR1(agMed(s.ix),0),cat:s.cat,cons:s.km>=2?agR1(s.l/s.km*100,1):null,ev:Object.keys(s.ev)}}
+function agBase(skip=0){const o={};for(const k in agF){const a=agV.slice(skip).map(x=>x[k]).filter(x=>x!=null);if(a.length>=3)o[k]=[agMed(a),a.length]}return o}
+// Ogni secondo: raccoglie, riconosce le accelerate decise e fa girare le sentinelle
+function agTick(){const n=performance.now();if(n-agT<1000)return;const d=agT?Math.min(3,(n-agT)/1000):1;agT=n;
+ if(tab==='errori'&&n-agSt>5000){agSt=n;agStat()}
+ if(!agS.on||cvBusy||pkOn)return;
+ const vivo=live&&obd?.on&&n-obd.at<4000&&S.rpm!=null,on=vivo&&S.rpm>400;
+ if(live&&letti){const c=errs.map(e=>e[0]).sort().join(' ');if(c!==agSig){agSig=c;agErr()}}
+ if(!on){if(vivo&&!ss&&S.ba>6)agV0=Math.min(agV0??99,S.ba);if(ss&&(agOff+=d)>(vivo?240:25))agFine();return}
+ agOff=0;const s=ss??=agNew(),v=obd.v,co=S.co;s.run+=d;
+ if(S.vel!=null){s.km+=S.vel*d/3600;s.sv+=S.vel*d}if(S.lh!=null)s.l+=S.lh*d/3600;
+ if(co!=null){s.co0??=co;s.coMax=Math.max(s.coMax??-99,co);if(s.tw==null&&s.co0<50&&co>=80)s.tw=Math.round(s.run);if(S.vel>60&&s.run>600)agCap(s.cr,co,300)}
+ if(S.amb!=null)s.amb=S.amb;s.k++;if(S.ba>6&&s.run>60&&s.k%10===0)agCap(s.vch,S.ba,120);
+ if(S.ped>1){if(S.ped<agS.pmin)agS.pmin=S.ped;if(S.ped>agS.pmax)agS.pmax=S.ped}
+ if(S.vel===0&&S.rpm>600&&S.rpm<1150&&co>75){agCap(s.iR,S.rpm,180);if(S.maf!=null){s.iMaf+=S.maf;s.iMafN++}if(S.rail!=null){s.iRail+=S.rail;s.iRailN++}}
+ if(S.vel>50&&S.ia!=null&&S.amb!=null)agCap(s.ix,S.ia-S.amb,300);
+ const e=v.egrErr;if(e!=null&&co>70&&S.load>15&&S.load<65){s.eN++;s.eA+=Math.abs(e)}
+ if(S.cat!=null)s.cat=Math.max(s.cat??-99,S.cat);
+ const pn=S.ped==null?null:(S.ped-agS.pmin)/Math.max(25,Math.max(agS.pmax,70)-agS.pmin),row=[Math.round(s.run),Math.round(S.rpm),agR1(S.vel,0),co,agR1(S.load,0),agR1(S.tu,2),agR1(S.maf,1),agR1(S.rail,0),pn==null?null:agR1(pn*100,0),agR1(S.ba,1)];
+ agCap(agR,row,240);if(s.k%15===0)agCap(agR10,row,240);
+ // Accelerata decisa: pedale giù (o carico alto se il pedale non si legge), motore in tiro, auto in marcia
+ const duro=(pn!=null?pn>=.6:S.load>=85)&&S.rpm>=1600&&S.vel>=15&&!(co<50);
+ if(duro){agE??={t:Math.round(s.run),d:0,h:0,b:[],r:[],q:[],g:[],v0:S.vel};agE.d+=d;agE.h=0;agE.g.push(S.rpm);if(agE.d>=2&&S.maf!=null&&v.map!=null&&S.ia!=null)agE.q.push(S.maf/(v.map*1000/(287*(S.ia+273.15))*(1.598e-3*S.rpm/120)*1000))}
+ if(agE){if(S.tu!=null)agE.b.push(S.tu);if(S.rail!=null)agE.r.push(S.rail);
+  if(!duro&&(agE.h+=d)>=2){const E=agE;agE=null;if(E.d>=4&&E.b.length>=4){const x={t:E.t,d:Math.round(E.d),rpm:Math.round(agMed(E.g)),b:agR1(Math.max(...E.b),2),b0:agR1(Math.min(...E.b),2),rail:E.r.length?Math.round(Math.max(...E.r)):null,mr:agR1(agMed(E.q),2),dv:Math.round((S.vel??E.v0)-E.v0)};agCap(s.ep,x,40);agEp(x)}}}
+ const hold=(k,c,sec)=>(agH[k]=c?(agH[k]||0)+d:0)>=sec,p=agR[agR.length-61];
+ if(co!=null){if(hold('t3',co>=113,4))agEv('temp_critica',3,'Motore troppo caldo: '+f(co)+' °C','Fermati appena puoi in sicurezza e spegni il motore. Non aprire il tappo del liquido a caldo.');
+  else if(hold('t2',co>=107,8))agEv('temp_alta',2,'Liquido a '+f(co)+' °C: più caldo del normale','Alleggerisci il piede e tienila d\'occhio. Se continua a salire, fermati.');
+  if(hold('ts',!!p&&p[3]!=null&&co>=99&&co-p[3]>=6,3))agEv('temp_sale',2,'La temperatura sta salendo in fretta','Da '+f(p[3])+' a '+f(co)+' °C in un minuto.');
+  if(hold('tb',s.run>900&&s.sv/s.run>25&&co<68,30))agEv('temp_bassa',1,'Il motore non arriva in temperatura','Dopo '+dur(s.run)+' di guida è ancora a '+f(co)+' °C. Il termostato potrebbe restare aperto.')}
+ if(S.ba>6){if(hold('v2',s.run>90&&S.ba<12.2,60))agEv('non_carica',S.ba<11.8?3:2,'La batteria si sta scaricando: '+f(S.ba,1)+' V','A motore acceso la tensione è sotto quella di una batteria a riposo. Alternatore o cinghia da controllare: spegni gli accessori che non servono.');
+  if(hold('v3',S.ba>15.5,20))agEv('carica_alta',2,'Tensione di ricarica troppo alta: '+f(S.ba,1)+' V','Il regolatore dell\'alternatore potrebbe essere guasto.')}
+ if(hold('eg',e!=null&&Math.abs(e)>25&&co>70&&S.load>15&&S.load<65,40))agEv('egr',1,'La valvola EGR non segue i comandi','Scarto del '+f(Math.abs(e))+'% dalla posizione richiesta per oltre 40 secondi. Può essere sporca o bloccata.');
+ const q=S.vel===0&&co>75&&S.rpm<1150?agSd(s.iR.slice(-30)):null;if(hold('mi',q!=null&&q>60,15))agEv('minimo',1,'Minimo irregolare a caldo','Oscilla di ±'+f(q)+' giri.');
+ if(hold('ia',S.vel>50&&S.ia!=null&&S.amb!=null&&S.ia-S.amb>55,60))agEv('aria_calda',1,'Aria aspirata molto calda','Entra a '+f(S.ia)+' °C con '+f(S.amb)+' °C fuori: l\'intercooler potrebbe raffreddare poco.');
+ if(hold('ob',S.tu>2.1,3))agEv('turbo_alto',2,'Pressione del turbo troppo alta: '+f(S.tu,2)+' bar','Attuatore del turbo o sensore di pressione da controllare. Evita le accelerate a fondo.');
+ if(hold('rg',S.cat>580&&S.load<50&&S.vel<90,60))agEv('rigenerazione',0,'Probabile pulizia del filtro antiparticolato in corso','Lo scarico è molto caldo a basso carico ('+f(S.cat)+' °C). Se puoi, guida ancora 10-15 minuti prima di spegnere.');
+ if(s.run-s.dtcT>300&&!race){s.dtcT=s.run;leggi()}
+ if(s.run-s.save>20){s.save=s.run;jset('-ag-corso',agFeat());agSave()}}
+function agEp(x){const s=ss,B=agBase().bMed;
+ if(x.b<.35||(x.b-x.b0<.1&&x.b<.6)){if(++s.nb>=2)agEv('turbo_piatto',2,'Il turbo non spinge quando acceleri','In '+s.nb+' accelerate decise la pressione è rimasta quasi ferma, al massimo '+f(x.b,2)+' bar. Le cause più comuni: un manicotto staccato o bucato, l\'attuatore del turbo o la sua valvola di comando.')}
+ else if(B&&B[1]>=5&&x.b<B[0]*.7){if(++s.nbl>=3)agEv('turbo_calo',1,'Il turbo spinge meno del solito','In accelerata arriva a '+f(x.b,2)+' bar contro i '+f(B[0],2)+' abituali.')}
+ if(x.rail!=null&&x.rail<600){if(++s.nr>=2)agEv('rail_basso',2,'Pressione del gasolio bassa sotto sforzo','In accelerata è arrivata solo a '+f(x.rail)+' bar. Le cause più comuni: filtro del gasolio intasato, pompa o un iniettore che perde.')}
+ if(x.mr!=null&&x.mr<.6&&x.b>=.5){if(++s.nm>=2)agEv('aria_scarsa',1,'Entra meno aria del previsto','A pieno carico il debimetro legge il '+f(x.mr*100)+'% dell\'aria attesa. Debimetro sporco, filtro dell\'aria intasato o valvola EGR che resta aperta.')}}
+function agPut(e){agD.unshift(e);agD=agD.slice(0,30);jset('-ag-diario',agD)}
+function agEv(cod,sev,tit,txt){const s=ss;if(s){if(s.ev[cod]>=sev)return;s.ev[cod]=sev}const e={t:Date.now(),cod,sev,tit,txt,st:'',ai:null};agPut(e);if(sev>=1)agAI('evento',e);agBanner(e);if(sev>=2)agDi(tit);agDraw()}
+function agErr(){const c=errs.map(e=>e[0]);if(agS.dtc==null){agS.dtc=c;return agSave()}const nu=c.filter(x=>!agS.dtc.includes(x));agS.dtc=c;agSave();for(const x of nu)agEv('errore_'+x,2,'Nuovo errore in memoria: '+x,(DTC[x]||'Codice non in elenco')+'.')}
+// Confronto con i viaggi precedenti: è qui che si vede se qualcosa sta peggiorando piano piano
+function agTrend(F){const H=agV.filter(x=>x.id!==F.id),T=[],R=[['v0',(r,b)=>b-r>=.25||r<11.9],['vch',(r,b)=>b-r>=.4],['bMed',(r,b)=>r<b*.85],['rMed',(r,b)=>r<b*.85],['mR',(r,b)=>r<b*.88],['iRail',(r,b)=>Math.abs(r-b)>b*.15],['iMaf',(r,b)=>Math.abs(r-b)>b*.3],['iS',(r,b)=>r>b*2&&r>25],['coC',(r,b)=>Math.abs(r-b)>=6],['tw',(r,b)=>r>b*1.5&&r-b>120],['egr',(r,b)=>r-b>=10]];
+ for(const[k,bad]of R){const a=H.map(x=>x[k]).filter(x=>x!=null);if(F[k]==null||a.length<5)continue;const b=agMed(a.slice(2)),r=agMed([F[k],...a.slice(0,2)]),[n,u,dc]=agF[k];if(b!=null&&bad(r,b))T.push(n+': '+f(r,dc)+' '+u+' negli ultimi viaggi contro '+f(b,dc)+' di prima.')}
+ const c=H.filter(x=>x.cons!=null&&Math.abs(x.vm-F.vm)<12).map(x=>x.cons);if(F.cons!=null&&F.km>=5&&c.length>=4&&F.cons>agMed(c)*1.25)T.push('Consumo stimato: '+f(F.cons,1)+' L/100 km contro '+f(agMed(c),1)+' nei viaggi simili.');return T}
+function agRes(F,ep){const T=agTrend(F);let e=null;if(T.length){e={t:Date.now(),cod:'tendenza',sev:1,tit:'Qualcosa sta cambiando rispetto al solito',txt:T.join(' '),st:'',ai:null};agPut(e);agBanner(e)}
+ if(agS.fine&&agKey()&&F.s>=300){if(!e){e={t:Date.now(),cod:'viaggio',sev:0,tit:'Viaggio controllato',txt:f(F.km,1)+' km in '+dur(F.s)+'. '+(F.ev.length?'Avvisi durante il viaggio: '+F.ev.length+'.':'Nessun avviso dalle sentinelle.'),st:'',ai:null};agD=agD.filter(x=>!(x.cod==='viaggio'&&(!x.ai||x.ai.stato==='ok')));agPut(e)}agAI('viaggio',e,{F,T,ep})}agDraw()}
+function agFine(){const s=ss;ss=null;agE=null;agOff=0;agV0=null;agH={};try{localStorage.removeItem(KEY+'-ag-corso')}catch{}if(s&&s.run>=120){const F=agFeat(s);agV=agV.filter(x=>x.id!==F.id);agV.unshift(F);agV=agV.slice(0,40);jset('-ag-viaggi',agV);agRes(F,s.ep)}agR=[];agR10=[];agDraw()}
+const agSys=`Sei l'agente di bordo di una BMW 114d F21 prima del restyling (motore diesel N47 1.6 da 95 CV, cambio manuale, start-stop). Un'app sul telefono legge la presa OBD con un adattatore ELM327 e ti chiama da sola quando una sua sentinella nota qualcosa, alla fine di ogni viaggio, o quando il proprietario lo chiede. Il tuo compito: incrociare TUTTI i dati che ricevi, capire cosa sta succedendo, dire le cause più probabili e, se i viaggi precedenti lo sostengono, prevedere cosa può peggiorare.
+
+Come leggere i dati:
+- Campionamento lento: giri circa 3 volte al secondo, pressione del turbo circa 1 volta al secondo, pedale, aria (MAF), pressione gasolio (rail) e carico ogni 2 secondi circa, temperature ogni 12 secondi. Un ritardo di 1-3 secondi tra due segnali non è un difetto.
+- boost = pressione nel collettore meno quella atmosferica, in bar. rail in bar. pedale in % (0 rilasciato, 100 a fondo, normalizzato sui valori visti).
+- "rapporto aria" (mr, mR) = aria misurata dal debimetro divisa per quella teorica calcolata da cilindrata 1,6 L, pressione nel collettore, temperatura di aspirazione e giri. A pieno carico di solito 0,75-0,95; ai carichi parziali è più basso perché ricircola gas di scarico (EGR).
+- Il consumo è una stima grossolana dal carico motore: confrontalo solo con i viaggi precedenti della stessa auto, mai con i dati di casa.
+- La sonda lambda può risultare spenta (valore fisso vicino a 1, errore P0030 già noto): non usarla come prova di altro.
+- L'alternatore BMW è regolato: a motore acceso la tensione varia normalmente tra circa 12,3 e 15 V. Conta la tendenza della batteria a riposo, non un singolo valore in marcia.
+- Temperatura dell'olio, filtro antiparticolato e altre centraline non sono disponibili.
+- Le soglie delle sentinelle sono generiche. I "valori abituali" imparati da quest'auto valgono di più: usali come riferimento.
+
+Come rispondere:
+- Ragiona sui numeri e citali. Collega i segnali tra loro (esempio: turbo basso con aria bassa indica mancanza di spinta; turbo basso con aria normale fa pensare a una perdita dopo il debimetro; turbo normale con aria bassa fa pensare a debimetro o EGR).
+- Se i dati sono normali o non bastano, dillo chiaramente: un falso allarme fa perdere fiducia. "stato" può essere "ok".
+- Previsioni solo se una tendenza nei viaggi o nel quaderno le sostiene; indica su quale dato ti basi e quanto è incerta.
+- Per temperatura critica, freni, sterzo o rumori meccanici forti consiglia sempre di fermarsi o di far controllare l'auto di persona. Non sostituisci un meccanico.
+- Italiano semplice, frasi corte: chi legge può essere in auto.
+
+Rispondi SOLO con un oggetto JSON, senza testo prima o dopo:
+{"stato":"ok|attenzione|serio|critico","titolo":"massimo 60 caratteri","cosa":"2-4 frasi: cosa vedi nei dati e cosa significa","cause":[{"nome":"...","perche":"quale dato la sostiene","prob":"alta|media|bassa"}],"fare":["azioni concrete, la più importante per prima"],"previsione":"cosa può succedere e in che tempi, oppure stringa vuota","guida":"puoi continuare|fai controllare presto|fermati appena puoi","fiducia":"alta|media|bassa","nota":"il tuo quaderno aggiornato, massimo 1000 caratteri: fatti stabili su quest'auto, tendenze da seguire, cosa verificare al prossimo viaggio. Tieni ciò che resta valido del quaderno precedente."}`;
+function agCtx(kind,e,x){const v=obd?.v||{},L=[],row=a=>a.map(y=>y??'').join(','),vivo=live&&obd?.on&&S.rpm!=null,B=agBase(kind==='viaggio'?1:0),num=(k,y)=>typeof y==='number'?+y.toFixed(2):y,F=x.F||(ss&&agFeat()),ep=x.ep||ss?.ep||[];
+ L.push('MOTIVO DELLA CHIAMATA: '+(kind==='evento'?'una sentinella dell\'app ha rilevato: '+e.tit+'. '+e.txt:kind==='viaggio'?'viaggio appena finito. Fai il resoconto, cerca anomalie e tendenze rispetto ai viaggi precedenti e aggiorna il quaderno.':'controllo richiesto dal proprietario.'+(x.q?' Domanda: '+x.q:'')));
+ if(x.T?.length)L.push('TENDENZE RILEVATE DALL\'APP: '+x.T.join(' '));
+ if(vivo)L.push('ADESSO: '+JSON.stringify({giri:S.rpm,kmh:S.vel,liquido_C:S.co,carico_pct:S.load,boost_bar:S.tu,maf_gs:S.maf,rail_bar:S.rail,pedale_grezzo_pct:S.ped,aria_aspirata_C:S.ia,esterna_C:S.amb,batteria_V:S.ba,egr_comandata_pct:S.egr,egr_scarto_pct:v.egrErr,catalizzatore_C:S.cat,lambda:v.lam,baro_kPa:v.baro,marcia:S.gear,motore_acceso_s:v.runS,km_da_cancellazione_errori:v.clrKm},num));
+ if(F)L.push('VIAGGIO '+(kind==='viaggio'?'APPENA FINITO':'IN CORSO')+': '+JSON.stringify(F));
+ if(ep.length)L.push('ACCELERATE DECISE DEL VIAGGIO (secondi dall\'avvio, durata s, giri, boost max, boost min, rail max, rapporto aria, km/h guadagnati):\n'+ep.slice(-12).map(q=>row([q.t,q.d,q.rpm,q.b,q.b0,q.rail,q.mr,q.dv])).join('\n'));
+ const H='(secondi dall\'avvio, giri, km/h, liquido, carico %, boost, maf, rail, pedale %, volt)';
+ if(agR.length>5)L.push('SERIE DEGLI ULTIMI MINUTI, un campione ogni 3 secondi '+H+':\n'+agR.filter((_,i)=>(agR.length-1-i)%3===0).slice(-60).map(row).join('\n'));
+ if(agR10.length>8){const st=Math.ceil(agR10.length/50);L.push('SERIE DEL VIAGGIO, un campione ogni '+st*15+' secondi '+H+':\n'+agR10.filter((_,i)=>i%st===0).map(row).join('\n'))}
+ if(Object.keys(B).length)L.push('VALORI ABITUALI DI QUEST\'AUTO (mediana dei viaggi precedenti, numero di viaggi): '+Object.entries(B).map(([k,[m,n]])=>agF[k][0]+' '+m+' '+agF[k][1]+' ('+n+')').join('; '));
+ if(agV.length){const K=['s','km','vm','amb','co0','coMax','tw','coC','v0','vch','iR','iS','iMaf','iRail','nE','bMed','bMax','rMed','mR','egr','ix','cat','cons'];L.push('ULTIMI VIAGGI, dal più recente. Colonne: data,'+K.join(',')+',avvisi\nLegenda: s durata in secondi, vm velocità media, amb esterna, co0 liquido alla partenza, tw secondi per arrivare a 80 °C nelle partenze a freddo, coC liquido in marcia sopra 60 km/h, v0 batteria a riposo prima dell\'avvio, vch tensione mediana a motore acceso, iR e iS giri medi e oscillazione al minimo caldo, iMaf e iRail aria e gasolio al minimo, nE accelerate decise, bMed e bMax boost, rMed rail in accelerata, mR rapporto aria a pieno carico, egr scarto medio %, ix aria aspirata meno esterna, cat massimo catalizzatore, cons L/100 km stimato.\n'+agV.slice(0,15).map(t=>new Date(t.id).toLocaleDateString('it-IT')+','+row(K.map(k=>t[k]))+','+(t.ev||[]).join(' ')).join('\n'))}
+ if(vivo)L.push('SCHEDA DELL\'APP (errori, controlli automatici, note sul rumore):\n'+scheda().split('\n').filter(y=>!/telaio|VIN/i.test(y)).join('\n'));else if(agS.dtc?.length)L.push('ERRORI NOTI IN MEMORIA: '+agS.dtc.map(c=>c+' '+(DTC[c]||'')).join('; '));
+ L.push('QUADERNO DELL\'AGENTE (la tua memoria dai viaggi precedenti): '+(agS.nota||'ancora vuoto'));
+ const dd=agD.filter(d=>d!==e).slice(0,8);if(dd.length)L.push('DIARIO RECENTE: '+dd.map(d=>new Date(d.t).toLocaleDateString('it-IT')+' '+d.tit+(d.ai?.stato?' ['+d.ai.stato+']':'')).join('; '));
+ return JSON.stringify({model:agS.mod,max_tokens:1600,system:agSys,messages:[{role:'user',content:L.join('\n\n')}]})}
+function agParse(t){let a=null;try{a=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{}if(!a||typeof a!=='object')return{stato:'',titolo:'',cosa:t.slice(0,2000),cause:[],fare:[]};
+ a.cause=Array.isArray(a.cause)?a.cause.filter(c=>c&&typeof c==='object').slice(0,6):[];a.fare=Array.isArray(a.fare)?a.fare.map(String).slice(0,8):[];return a}
+function agAI(kind,e,x={}){const k=agKey();if(!k){e.st='no';return}const day=new Date().toDateString();if(agS.day!==day){agS.day=day;agS.n=0}
+ if(kind!=='manuale'&&(agS.n>=agS.max||(ss&&ss.calls>=5))){e.st='limite';return}
+ if(ss&&kind==='evento')ss.calls++;agS.n++;agSave();e.st='attesa';const body=agCtx(kind,e,x);
+ return agQ=agQ.then(async()=>{try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body}),j=await r.json().catch(()=>null);
+   if(!r.ok){e.st='errore';e.err=r.status===401?'La chiave non è valida: toglila e rimettila.':r.status===404?'Questo modello non è disponibile per la tua chiave: cambialo nelle impostazioni dell\'agente.':r.status===429?'Troppe richieste o credito finito.':'Claude ha risposto con un errore ('+r.status+').'}
+   else{const a=agParse((j?.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n'));if(typeof a.nota==='string'&&a.nota.trim()){agS.nota0=agS.nota;agS.nota=a.nota.slice(0,1500);agSave()}delete a.nota;e.ai=a;e.st='ok';
+    if(kind==='evento'||(kind==='viaggio'&&a.stato&&a.stato!=='ok'))agBanner(e);if(kind!=='manuale'&&e.sev>=2&&a.titolo)agDi(a.titolo+'. '+(a.guida||''))}}
+  catch{e.st='errore';e.err='Non riesco a raggiungere Claude: controlla la connessione a internet.'}jset('-ag-diario',agD);agDraw()})}
+function agDi(t){if(!agS.voce)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+const agLiv={ok:0,attenzione:1,serio:2,critico:3},agLev=e=>{const c=e.ai?agLiv[e.ai.stato]:null;return c==null?e.sev:e.sev===3?3:c},agDet={ok:'niente di grave',attenzione:'da tenere d\'occhio',serio:'da far controllare presto',critico:'fermati appena puoi'};
+function agBanner(e){agBn=e;const b=$('agb'),a=e.ai;b.hidden=false;b.className='s'+agLev(e);b.innerHTML='<b>'+agX(a?.titolo||e.tit)+'</b><small>'+agX(a?(a.guida?String(a.guida)[0].toUpperCase()+String(a.guida).slice(1)+'. ':'')+'Tocca per leggere l\'analisi.':e.st==='attesa'?'Claude ci sta ragionando. Tocca per i dettagli.':'Tocca per i dettagli.')+'</small>'}
+$('agb').onclick=()=>{$('agb').hidden=true;go('errori');location.hash='errori';const d=$('agl').querySelector('details[data-t="'+agBn?.t+'"]');if(d){d.open=true;d.scrollIntoView({block:'start'})}};
+function agStat(){const c=live&&obd?.on,k=agKey();$('ags').textContent=!agS.on?'Agente in pausa':!c?'Agente pronto':ss?'Agente al lavoro':'Agente in attesa del motore';
+ $('agm').textContent=(!agS.on?'Non sorveglia e non chiama Claude finché non lo riattivi più sotto.':!c?'Parte da solo quando colleghi il Veepeak.':ss?'Sorveglia temperatura, turbo, gasolio, aria, batteria, EGR, minimo ed errori nuovi. Accelerate analizzate: '+ss.ep.length+'.':'Comincia a sorvegliare appena accendi il motore.')+' '+(k?'Analisi di Claude attiva: '+(agS.day===new Date().toDateString()?agS.n:0)+' di '+agS.max+' oggi.':'Senza chiave di Claude dà solo gli avvisi di base.')+(agV.length?' Viaggi imparati: '+agV.length+'.':'')}
+function agDraw(){agStat();const op=new Set([...$('agl').querySelectorAll('details[open]')].map(x=>x.dataset.t)),qd=t=>new Date(t).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ $('agl').innerHTML=agD.length?agD.slice(0,agAll?30:4).map(e=>{const a=e.ai;return'<details class="agd s'+agLev(e)+'" data-t="'+e.t+'"'+(op.has(''+e.t)?' open':'')+'><summary><i></i><span><b>'+agX(e.tit)+'</b><small>'+agX(qd(e.t)+(e.st==='attesa'?' · Claude ci sta ragionando…':a?' · Claude: '+(agDet[a.stato]||'analisi fatta'):e.st==='errore'?' · Claude non ha risposto':e.st==='limite'?' · limite di analisi raggiunto':''))+'</small></span></summary>'+(e.txt?'<p>'+agX(e.txt)+'</p>':'')
+  +(a?'<div class="aga"><b>'+agX(a.titolo||'Analisi di Claude')+'</b><p>'+agX(a.cosa)+'</p>'+(a.cause.length?'<b>Cause possibili</b><ul>'+a.cause.map(c=>'<li><b>'+agX(c.nome)+'</b>'+(c.prob?' (probabilità '+agX(c.prob)+')':'')+(c.perche?': '+agX(c.perche):'')+'</li>').join('')+'</ul>':'')+(a.fare.length?'<b>Cosa fare</b><ul>'+a.fare.map(y=>'<li>'+agX(y)+'</li>').join('')+'</ul>':'')+(a.previsione?'<b>Cosa aspettarsi</b><p>'+agX(a.previsione)+'</p>':'')+'<small>'+agX([a.guida,a.fiducia&&'fiducia '+a.fiducia].filter(Boolean).join(' · '))+'</small></div>':e.st==='errore'?'<p class="m">'+agX(e.err)+'</p>':e.st==='no'&&e.sev>=1?'<p class="m">Con una chiave di Claude qui trovi anche l\'analisi delle cause.</p>':'')+'</details>'}).join('')+(agD.length>4&&!agAll?'<button id="agp" style="margin-top:8px">Mostra tutto il diario</button>':''):'<p class="m">Il diario è vuoto. Qui compaiono gli avvisi dell\'agente e i resoconti dei viaggi.</p>';
+ const B=agBase();$('agi').innerHTML=(Object.keys(B).length?'<ul>'+Object.entries(B).map(([k,[m,n]])=>'<li>'+agX(agF[k][0])+': <b>'+agN(m,agF[k][2])+' '+agF[k][1]+'</b> <small>('+n+' viaggi)</small></li>').join('')+'</ul>':'<p class="m">Servono almeno tre viaggi per imparare i valori abituali della tua auto.</p>')+(agS.nota?'<b>Quaderno di Claude</b><p style="white-space:pre-wrap">'+agX(agS.nota)+'</p>':'');
+ for(const[i,k,n]of[['ag1','on','Agente'],['ag2','fine','Resoconto a fine viaggio'],['ag3','voce','Avvisi a voce']]){$(i).setAttribute('aria-pressed',!!agS[k]);$(i).textContent=n+': '+(agS[k]?'sì':'no')}
+ const k=agKey();$('aik').hidden=!!k;$('aid').hidden=!k;$('aiv').value=agS.mod}
+$('agl').onclick=e=>{if(e.target.id==='agp'){agAll=1;agDraw()}};
+for(const[i,k]of[['ag1','on'],['ag2','fine'],['ag3','voce']])$(i).onclick=()=>{agS[k]=agS[k]?0:1;agSave();if(k==='on'&&!agS.on&&ss)agFine();if(k==='voce'&&agS.voce)agDi('Avvisi a voce attivi');agDraw()};
+$('aiv').onchange=()=>{agS.mod=$('aiv').value;agSave()};
+$('aks').onclick=()=>{const k=$('aki').value.trim();if(!/^sk-ant-/.test(k))return void($('aim').textContent='Non sembra una chiave di Claude: inizia con sk-ant-.');try{localStorage.setItem(KEY+'-chiave',k)}catch{}$('aki').value='';$('aim').textContent='Chiave salvata solo su questo telefono.';agDraw()};
+$('aid').onclick=()=>{try{localStorage.removeItem(KEY+'-chiave')}catch{}$('aim').textContent='Chiave tolta da questo telefono.';agDraw()};
+function agMan(q){if(!agKey()){$('agm').textContent='Per l\'analisi di Claude serve la tua chiave: la metti più sotto, in Agente. Gli avvisi di base funzionano anche senza.';$('aim').textContent='Incolla qui sopra la chiave di Claude.';return}
+ const e={t:Date.now(),cod:'manuale',sev:0,tit:q?'Domanda: '+q.slice(0,70):'Controllo richiesto',txt:live&&obd?.on?'':'Fatto senza auto collegata: Claude ha visto solo i viaggi salvati.',st:'',ai:null};agPut(e);agAI('manuale',e,{q});agDraw();const d=$('agl').querySelector('details');if(d){d.open=true;d.scrollIntoView({block:'center'})}}
+$('agn').onclick=()=>agMan('');$('aib').onclick=()=>{const q=$('aiq').value.trim().slice(0,600);if(!q)return void($('aim').textContent='Scrivi prima la domanda.');$('aiq').value='';$('aim').textContent='';agMan(q)};
+$('agz').onclick=()=>{if(!agZ){agZ=1;$('agz').textContent='Tocca ancora per azzerare';setTimeout(()=>{agZ=0;$('agz').textContent='Azzera la memoria dell\'agente'},4000);return}agZ=0;agV=[];agD=[];agS.nota='';agS.dtc=null;agSig=null;jset('-ag-viaggi',agV);jset('-ag-diario',agD);agSave();$('agz').textContent='Azzera la memoria dell\'agente';$('agb').hidden=true;agDraw()};
+// Un viaggio rimasto a metà perché la pagina è stata chiusa: lo recupera alla riapertura
+{const c=jget('-ag-corso',null);if(c){try{localStorage.removeItem(KEY+'-ag-corso')}catch{}if(c.s>=120&&!agV.some(x=>x.id===c.id)){agV.unshift(c);agV=agV.slice(0,40);jset('-ag-viaggi',agV);setTimeout(()=>agRes(c,[]),3000)}}}
+agDraw();
 for(const i of['toc','toc2'])$(i).onclick=()=>{go('centraline');location.hash='centraline'};
 ceList();
 function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}

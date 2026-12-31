@@ -304,7 +304,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=16"></script>
+<script src="obd.js?v=17"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -325,7 +325,7 @@ let trip=null,trips=[],race=null;try{trips=JSON.parse(localStorage.getItem(KEY+'
 const stripS=()=>{for(const k in D){S[k]=null;H[k]=[]}};
 function reale(v){const g=k=>v[k]??null;for(const k of['rpm','vel','co','load','ia','ba','maf','rail','amb','fuel','oil','egt','ped','tq','egr','thr','dpfT','cat'])S[k]=g(k);
  S.tu=v.map==null?null:Math.max(0,(v.map-(v.baro??101))/100);
- S.lh=v.rpm==null?null:v.rpm<300?0:v.lh??(v.maf&&v.lam>.5&&v.lam<1.99?v.maf*3600/(14.5*v.lam*835):v.load==null?null:v.load/100*235*v.rpm/9549*.257);
+ S.lh=v.rpm==null?null:v.rpm<300?0:v.lh??(v.maf&&v.lam>1.05&&v.lam<1.99?v.maf*3600/(14.5*v.lam*835):v.load==null?null:v.load/100*235*v.rpm/9549*.257);
  S.cons=S.lh==null||v.vel==null?null:v.vel>5?cl(S.lh/v.vel*100,0,30):0;
  S.gear=0;if(v.vel>6&&v.rpm>700){const q=v.vel/v.rpm*1000;let b=0;K.forEach((x,i)=>{if(Math.abs(q/x-1)<Math.abs(q/K[b]-1))b=i});if(Math.abs(q/K[b]-1)<.12){S.gear=b+1;if(v.vel>12&&Math.abs(kosc[b]/q-1)<.2)K[b]+=(q-K[b])*.01}}
  if(race)gara(v.vel)}
@@ -457,7 +457,7 @@ $('cy').onclick=async()=>{if(!live){errs=[];return errori('Errori cancellati. Gu
  $('cy').disabled=true;try{const ok=await obd.clear();if(ok)await leggi();else{$('cf').hidden=true;$('ep').textContent='La centralina non ha confermato la cancellazione.'}}catch{errori('Cancellazione interrotta.')}finally{$('cy').disabled=false}};
 const T=[['Casa, lavoro','Lunedì, 24 min',18.4,5.1],['Autostrada','Domenica, 1 h 12 min',124,4.1],['Giro in centro','Sabato, 31 min',9.7,6.4]];
 const dur=x=>x>=3600?Math.floor(x/3600)+' h '+Math.round(x%3600/60)+' min':Math.max(1,Math.round(x/60))+' min';
-function viaggi(){const own=trips.length||live,L=own?trips.map(x=>[new Date(x.id).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'short'}),new Date(x.id).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+', '+dur(x.s),x.km,x.l/Math.max(x.km,.01)*100]):T,k=L.reduce((a,x)=>a+x[2],0),l=L.reduce((a,x)=>a+x[2]*x[3]/100,0);$('th').textContent=L.length?f(k,k<20?1:0)+' km con '+f(l*P.price,2)+' €':'Nessun viaggio ancora';$('tn').textContent=own?'Registra mentre il Veepeak è collegato e l\'app è aperta. Il consumo è stimato.':'Viaggi di esempio. I tuoi compaiono dopo il primo giro con il Veepeak collegato.';
+function viaggi(){const own=trips.length||live,L=own?trips.map(x=>[new Date(x.id).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'short'}),new Date(x.id).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+', '+dur(x.s),x.km,x.l/Math.max(x.km,.01)*100]):T,k=L.reduce((a,x)=>a+x[2],0),l=L.reduce((a,x)=>a+x[2]*x[3]/100,0);$('th').textContent=L.length?f(k,k<20?1:0)+' km con '+f(l*P.price,2)+' €':'Nessun viaggio ancora';$('tn').textContent=own?'Registra mentre il Veepeak è collegato e l\'app è aperta. Il consumo è una stima grossolana, non il dato dell\'auto.':'Viaggi di esempio. I tuoi compaiono dopo il primo giro con il Veepeak collegato.';
  $('tl').innerHTML=L.map(x=>`<div><div class="row"><b>${x[0]}</b><b>${f(x[2]*x[3]/100*P.price,2)} €</b></div><div class="t"><i style="width:${cl(x[3]/8*100,0,100)}%"></i></div><div class="row"><small>${x[1]}, ${f(x[2],1)} km</small><small>${f(x[3],1)} l/100 km</small></div></div>`).join('')}
 $('pr').value=P.price;$('pr').oninput=e=>{const v=parseFloat(e.target.value);if(v>0){P.price=v;save();viaggi()}};
 function gara(v){const n=performance.now();if(race.t0==null){if(v>0){if(race.fermo){race.t0=race.fermo;$('zr').textContent='In corso'}}else race.fermo=n;$('zs').textContent=f(v);race.p=[n,v];if(!race.fermo)$('zr').textContent='Fermati per iniziare';else if(race.t0==null)$('zr').textContent='Pronto: parti quando vuoi';return}

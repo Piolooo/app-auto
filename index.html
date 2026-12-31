@@ -320,7 +320,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=19"></script>
+<script src="obd.js?v=21"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -739,12 +739,15 @@ function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').
 const dimmi=x=>{$('vs').textContent=x;fonte()};
 const vero=()=>{if(!live){live=true;stripS();errs=[];letti=false;mon=null;errori();viaggi()}fonte();draw()};
 const ERR={'nessun canale':'Questo dispositivo non è un lettore OBD. Scegli VEEPEAK.','non risponde':'Il lettore non risponde. Staccalo, reinseriscilo e chiudi Car Scanner.','auto muta':'Lettore ok, ma l\'auto non risponde. Accendi il quadro e riprova.'};
-async function veepeak(){if(obd?.on){obd.close();obd=null;trip=null;return dimmi('Scollegato')}
+let vpDev=null,vpStop=1,vpBusy=0;async function veepeak(dev){if(vpBusy)return;if(!dev&&obd?.on){vpStop=1;obd.close();obd=null;trip=null;return dimmi('Scollegato')}
  if(!navigator.bluetooth)return dimmi('Qui il Bluetooth non c\'è: apri la pagina con Bluefy');if(!window.OBD)return dimmi('Lettore non caricato: ricarica la pagina');
- $('vc').disabled=true;const o=obd=new OBD({state:dimmi,data:v=>{if(obd===o&&live){reale(v);if(muto&&v.rpm!=null){muto=0;dimmi('Collegato al Veepeak')}}},silent:()=>{if(obd===o){muto=1;if(live)stripS();dimmi('L\'auto non risponde: accendi il quadro')}},lost:()=>{if(obd===o){trip=null;if(live)stripS();dimmi('Collegamento perso')}}});let muto=0;
- try{await o.connect();trip=null;vero();dimmi('Collegato al Veepeak');leggi();try{navigator.bluetooth.setScreenDimEnabled?.(true);await navigator.wakeLock?.request('screen')}catch{}}
- catch(e){o.note('Errore: '+e.name+' '+e.message);o.close();dimmi(e.name==='NotFoundError'?'Nessun dispositivo scelto':e.name==='SecurityError'||e.name==='NotAllowedError'?'Bluetooth bloccato qui: apri la pagina con Bluefy':ERR[e.message]||'Collegamento non riuscito: riprova')}finally{$('vc').disabled=false;fonte()}}
-$('vc').onclick=veepeak;
+ vpBusy=1;$('vc').disabled=true;const o=obd=new OBD({state:dimmi,data:v=>{if(obd===o&&live){reale(v);if(muto&&v.rpm!=null){muto=0;dimmi('Collegato al Veepeak')}}},silent:()=>{if(obd===o){muto=1;if(live)stripS();dimmi('L\'auto non risponde: accendi il quadro')}},lost:()=>{if(obd===o){trip=null;if(live)stripS();dimmi('Collegamento perso')}}});let muto=0;
+ try{await o.connect(dev);vpDev=o.dev;vpStop=0;try{localStorage.setItem(KEY+'-bt',o.dev.name||'')}catch{}trip=null;vero();dimmi('Collegato al Veepeak');leggi();try{navigator.bluetooth.setScreenDimEnabled?.(true);await navigator.wakeLock?.request('screen')}catch{}}
+ catch(e){o.note('Errore: '+e.name+' '+e.message);o.close();dimmi(dev?'Aspetto l\'auto: mi ricollego da solo':e.name==='NotFoundError'?'Nessun dispositivo scelto':e.name==='SecurityError'||e.name==='NotAllowedError'?'Bluetooth bloccato qui: apri la pagina con Bluefy':ERR[e.message]||'Collegamento non riuscito: riprova')}finally{vpBusy=0;$('vc').disabled=false;fonte()}}
+$('vc').onclick=()=>veepeak();
+// Ricollegamento automatico: riprova da solo finché non premi Scollega
+setInterval(()=>{if(!vpStop&&vpDev&&!vpBusy&&!obd?.on)veepeak(vpDev)},6000);
+(async()=>{try{const n=localStorage.getItem(KEY+'-bt'),L=n!=null&&await navigator.bluetooth?.getDevices?.(),d=L&&(L.find(x=>x.name===n)||L[0]);if(d&&!obd?.on&&!vpBusy){vpDev=d;vpStop=0;veepeak(d)}}catch{}})();
 $('lgc').onclick=async()=>{const x=(obd?.log||[]).join('\n')||'Registro vuoto: premi prima Collega.';$('lgt').value=x;try{await navigator.clipboard.writeText(x);$('lgm').textContent='Copiato. Incollalo in chat.'}catch{$('lgt').hidden=false;$('lgt').select();$('lgm').textContent='Seleziona il testo qui sotto e copialo.'}};
 $('sc').onchange=e=>{if(e.target.value==='live')return vero();start(e.target.value);errs=[...E];errori();viaggi();fonte()};
 vista();errori();viaggi();lui();try{const a=JSON.parse(localStorage.getItem(AK));if(a?.u)apri(a.u,a.taps||[])}catch{}start('citta');fonte();go(location.hash.slice(1));setInterval(()=>{step(.25);draw();tx()},250);

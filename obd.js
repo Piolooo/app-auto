@@ -8,12 +8,12 @@ const PID = { '04': ['load', 1, a => a[0] / 2.55], '05': ['co', 1, a => a[0] - 4
 class OBD {
   constructor(ev) { this.ev = ev; this.log = []; this.v = {}; this.sup = new Set(); this.on = false; }
   note(s) { this.log.push(new Date().toLocaleTimeString('it-IT') + ' ' + s); if (this.log.length > 400) this.log.splice(20, 1); }
-  async connect() {
+  async connect(dev) {
     this.note('Browser: ' + navigator.userAgent.slice(-70));
-    const d = this.dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SV });
-    this.note('Scelto: ' + (d.name || 'senza nome')); this.ev.state('Collegamento a ' + (d.name || 'adattatore'));
+    const d = this.dev = dev || await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SV });
+    this.note((dev ? 'Ricollego: ' : 'Scelto: ') + (d.name || 'senza nome')); this.ev.state('Collegamento a ' + (d.name || 'adattatore'));
     d.addEventListener('gattserverdisconnected', this.lost = () => { if (!this.closing) { this.on = false; this.note('Bluetooth scollegato'); this.fail?.(Error('scollegato')); this.ev.lost(); } });
-    const g = await d.gatt.connect(), list = []; 
+    const g = await (dev ? Promise.race([d.gatt.connect(), wait(20000).then(() => { throw Error('fuori portata'); })]) : d.gatt.connect()), list = []; 
     for (const s of SV) { try { const v = await g.getPrimaryService(s), c = await v.getCharacteristics(); this.note('Servizio ' + sh(s) + ': ' + c.map(x => sh(x.uuid) + (x.properties.notify || x.properties.indicate ? 'N' : '') + (x.properties.write || x.properties.writeWithoutResponse ? 'W' : '')).join(' ')); 
       for (const n of c.filter(x => x.properties.notify || x.properties.indicate)) for (const o of c.filter(x => x.properties.write || x.properties.writeWithoutResponse)) list.push([n, o, n === o ? 1 : 0]); } catch { } }
     if (!list.length) throw Error('nessun canale');

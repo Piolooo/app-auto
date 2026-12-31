@@ -165,6 +165,13 @@ section[hidden],[hidden]{display:none!important}
 <h2>Caccia al rumore</h2>
 <p class="m">L'app non sente i rumori, ma registra in che condizioni compaiono: temperatura, giri, da fermo o in marcia. Parti a motore freddo e segnala quando lo senti.</p>
 <div id="rn"></div>
+<h2>Chiedi a Claude</h2>
+<p class="m">Manda a Claude i controlli, gli errori e i dati letti dall'auto e ti risponde in parole semplici. Serve una tua chiave e ogni domanda costa pochi centesimi. Il numero di telaio non viene inviato.</p>
+<div id="aik"><label for="aki">La tua chiave di Claude</label><div class="row" style="margin-top:6px"><input id="aki" type="password" autocomplete="off" placeholder="sk-ant-…" style="flex:1;min-width:0;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px"><button class="go" id="aks" style="flex:none">Salva</button></div></div>
+<div id="aig" hidden><label for="aiq">La tua domanda (facoltativa)</label><textarea id="aiq" rows="2" maxlength="600" placeholder="Per esempio: cosa può essere il rumore a freddo?" style="width:100%;margin-top:6px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px"></textarea>
+<div class="row" style="flex-wrap:wrap"><button class="go" id="aib">Controlla la mia auto</button><select id="aiv" aria-label="Modello" style="min-height:44px;background:var(--up);border:0;border-radius:12px;padding:0 10px"><option value="claude-sonnet-5-6">Sonnet</option><option value="claude-haiku-5-5">Haiku (più economico)</option><option value="claude-opus-5-6">Opus</option></select></div></div>
+<p class="m" id="aim" role="status"></p><pre id="aio" hidden style="white-space:pre-wrap;font:inherit;background:var(--deep);border-radius:12px;padding:12px;margin:8px 0"></pre>
+<button id="aid" hidden>Togli la chiave</button>
 <h2>Scheda per il meccanico</h2>
 <p class="m">Riassume errori, controlli, rumore e valori del momento in un testo da mostrare o inviare.</p>
 <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="go" id="mk">Crea la scheda</button><button id="mc" hidden>Copia</button><button id="ms" hidden>Condividi</button></div><p class="m" id="mm" role="status"></p><pre id="mt" hidden></pre>
@@ -304,7 +311,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
 </style>
 <nav aria-label="Sezioni"><div id="nv"></div></nav>
 
-<script src="obd.js?v=17"></script>
+<script src="obd.js?v=18"></script>
 <script>
 {
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -585,6 +592,18 @@ $('pkb').onclick=async()=>{if(pkOn){obd?.halt();return}if(!obd?.on)return void($
  catch{$('pkm').textContent='Lettura interrotta. Premi Scollega e poi Collega.'}finally{pkOn=0;$('pkb').textContent='Avvia';$('pkb').classList.add('go');pkDraw(null)}};
 $('pkf').onclick=()=>{pkFlip=pkFlip?0:1;jset('-pdc',pkFlip);$('pkm').textContent='Lati scambiati.'};
 $('top').onclick=()=>{go('park');location.hash='park'};pkDraw(null);
+const AIK=KEY+'-chiave',aiKey=()=>{try{return localStorage.getItem(AIK)||''}catch{return''}};let aiBusy=0;
+const aiSys='Sei un assistente di diagnosi per un\'auto: BMW 114d F21 del 2012 circa, motore diesel N47 2.0, cambio manuale. Ricevi i dati letti dalla presa OBD con un adattatore ELM327 e le note del proprietario. Rispondi in italiano, in modo breve e chiaro per uno schermo di telefono: prima cosa c\'è da guardare adesso, poi cosa tenere d\'occhio, poi cosa chiedere al meccanico. Ragiona solo sui dati che hai e di\' chiaramente cosa non si può sapere da questi dati. Il consumo e alcune soglie sono stime dell\'app. Non sostituisci un meccanico: per freni, sterzo, airbag e rumori del motore consiglia sempre un controllo di persona. Niente formattazione markdown.';
+function aiUi(){const k=aiKey();$('aik').hidden=!!k;$('aig').hidden=!k;$('aid').hidden=!k}
+$('aks').onclick=()=>{const k=$('aki').value.trim();if(!/^sk-ant-/.test(k))return void($('aim').textContent='Non sembra una chiave di Claude: inizia con sk-ant-.');try{localStorage.setItem(AIK,k)}catch{}$('aki').value='';$('aim').textContent='Chiave salvata solo su questo telefono.';aiUi()};
+$('aid').onclick=()=>{try{localStorage.removeItem(AIK)}catch{}$('aim').textContent='Chiave tolta da questo telefono.';$('aio').hidden=true;aiUi()};
+$('aib').onclick=async()=>{if(aiBusy)return;const q=$('aiq').value.trim().slice(0,600),dati=scheda().split('\n').filter(x=>!/telaio|VIN/i.test(x)).join('\n'),reg=(obd?.log||[]).filter(x=>!/→ 7E8\w+$|ATRV|Telaio/.test(x)).slice(-60).join('\n');
+ aiBusy=1;$('aib').disabled=true;$('aim').textContent='Chiedo a Claude…';
+ try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:$('aiv').value,max_tokens:1200,system:aiSys,messages:[{role:'user',content:(q?'Domanda del proprietario: '+q:'Fammi un controllo generale della salute dell\'auto.')+'\n\nDATI DELL\'APP\n'+dati+(reg?'\n\nULTIME RIGHE DEL REGISTRO\n'+reg:'')+(live?'':'\n\nATTENZIONE: l\'app in questo momento mostra dati simulati, non dell\'auto vera.')}]})}),j=await r.json().catch(()=>null);
+  if(!r.ok){$('aim').textContent=r.status===401?'La chiave non è valida: toglila e rimettila.':r.status===404?'Questo modello non esiste per la tua chiave: scegline un altro.':r.status===429?'Troppe richieste o credito finito: riprova più tardi.':'Claude ha risposto con un errore ('+r.status+').';return}
+  $('aio').textContent=(j?.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n')||'Risposta vuota.';$('aio').hidden=false;$('aim').textContent='Risposta di Claude. Sono indicazioni, non una diagnosi certa.'}
+ catch{$('aim').textContent='Non riesco a raggiungere Claude: controlla la connessione a internet.'}finally{aiBusy=0;$('aib').disabled=false}};
+aiUi();
 for(const i of['toc','toc2'])$(i).onclick=()=>{go('centraline');location.hash='centraline'};
 ceList();
 function fonte(){$('src').textContent=live?'Dati reali':'Dati simulati';$('sc').value=live?'live':sc;$('zb').textContent=live?'Prepara la prova':'Simula una prova';$('vc').textContent=obd?.on?'Scollega':'Collega';$('v2').textContent=obd?.on?'Collegato':'Non collegato'}
